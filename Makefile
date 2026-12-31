@@ -48,7 +48,7 @@ help:
 	  '  make plugin        Build the plugin: build/plugin/out/FaustVibeBrass.{app,vst3,clap,component}' \
 	  '  make instruments   Rewrite dsp/<instrument>.lib, dsp/halls.lib and instruments/ from the files of VibeBrass' '' \
 	  'VIBEBRASS=DIR for parity and instruments: a checkout of VibeBrass at the commit of reference/UPSTREAM_COMMIT.' \
-	  'Needs faust-rs 0.11 (the bells use ondemand) and faustprobe; for make cpp the headers of faust; for the plugin CMake and' \
+	  'Needs faust-rs 0.11.2 (the bells use ondemand) and faustprobe; for make cpp the headers of faust; for the plugin CMake and' \
 	  'a C++20 compiler; for parity and instruments numpy; for the page emscripten, whose em++ needs Python 3.10 or later' \
 	  '(EMSDK_PYTHON); for check-robust: python3 -m pip install faustcheck, and FAUST_RS, a faust-rs checkout with its faustprobe'
 

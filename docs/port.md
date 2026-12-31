@@ -33,8 +33,6 @@ gestures are those of the original, number for number.
   walls, the echoes and the network of the reverberation run once for eight musicians. The coefficients of a scene are computed in an `ondemand` block when the scene changes.
 - **What is too small to hear is dropped.** A wave under 1e-15 Pa becomes 0, and filters get 1e-20 more: without this, the lips, the network and the
   filters end on subnormal numbers, which some processors compute a hundred times slower.
-- The number of a tube enters the block of `bells` one sample late, `int(routeA)'`. Without this, faust-rs 0.11 refuses a program where a widget gives
-  it (`use of undeclared variable 'iSlowOD0'`).
 
 ## How it was compared
 

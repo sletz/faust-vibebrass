@@ -23,7 +23,7 @@ The Faust port of [VibeBrass](https://github.com/pemaceelectro-cmd/vibebrass), a
 6. **The Faust libraries first.** A block that exists in them is called, not written again. One written here has its
    reason next to it: a result the libraries do not give, or a cost, measured.
 7. **An outer signal enters an `ondemand` block as an argument**: inside, a definition is computed again in the time of
-   the block. The tubes enter that of `bells` a sample late, `int(x)'`, for faust-rs 0.11 (docs/port.md).
+   the block.
 8. The sound comes 3 samples late, because the bells compute four samples at once: a control that acts after the bell is delayed
    as much (`late` in `dsp/host.lib`).
 9. The version is that of `scripts/version.py`; `CHANGELOG.md` has a section for it. A tag `vX.Y.Z` makes GitHub build and

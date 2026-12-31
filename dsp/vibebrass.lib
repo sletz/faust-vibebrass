@@ -337,7 +337,7 @@ steepen(I) = seq(s, I.segments, segment) with { segment(z) = z : _read(0, I.segm
 declare bells author "Grame, after VibeBrass by Pemace Electro";
 declare bells license "GPL-3.0-only";
 bells(I, routeA, routeB, placeA, placeB, fade, wave)
-    = (_clock % K == 0, _clock, recent(wave), recent(fade), recent(placeA), recent(placeB), int(routeA)', int(routeB)') : ondemand(group)   // ': without it, faust-rs 0.11 refuses a tube that a widget gives
+    = (_clock % K == 0, _clock, recent(wave), recent(fade), recent(placeA), recent(placeB), int(routeA), int(routeB)) : ondemand(group)
     : par(kind, 2, ba.selectn(K, _clock % K))
 with {
     K = _together;
