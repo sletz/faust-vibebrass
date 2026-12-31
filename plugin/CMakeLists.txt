@@ -74,6 +74,7 @@ endif()
 if(MSVC)
   target_compile_options(brass_dsp PUBLIC $<$<COMPILE_LANGUAGE:C,CXX>:/utf-8> $<$<COMPILE_LANGUAGE:C,CXX>:/bigobj>)
   target_compile_definitions(brass_dsp PUBLIC NOMINMAX _USE_MATH_DEFINES)
+  target_link_libraries(brass_dsp PUBLIC avrt)       # the priority of the helper threads, Helper.cpp
 endif()
 
 iplug_add_plugin(FaustVibeBrass

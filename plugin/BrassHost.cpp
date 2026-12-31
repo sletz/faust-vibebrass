@@ -89,6 +89,7 @@ BrassHost::BrassHost() {
 // --- main
 
 void BrassHost::prepare(double rate, int longest) {
+  rate = std::clamp(rate, 8000.0, 768000.0);           // Resampler throws outside: no host works there, but the VST3 validator tries
   {
     const std::lock_guard<std::mutex> turn(main_);
     band_.prepare(rate, longest);
