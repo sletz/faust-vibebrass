@@ -1,6 +1,6 @@
 # Changes
 
-## 0.1.0
+## 0.5.0
 
 The first version of the Faust port of [VibeBrass](https://github.com/pemaceelectro-cmd/vibebrass) 0.1.0.
 

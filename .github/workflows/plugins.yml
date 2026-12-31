@@ -2,7 +2,7 @@
 # (Apple silicon and Intel), VST3, CLAP and standalone application for Windows (x86-64). The C++ of the Faust programs is
 # not in the repository: the first job builds faust-rs from its sources and writes it (make cpp), the others compile it.
 #
-# A tag "v" + the version of the project (scripts/version.py), as v0.1.0, also publishes a release with the archives and
+# A tag "v" + the version of the project (scripts/version.py), as v0.5.0, also publishes a release with the archives and
 # the notes of CHANGELOG.md.
 name: Plugins
 
