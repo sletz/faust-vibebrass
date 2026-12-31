@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 724" font-family="Helvetica, Arial, sans-serif" role="img" aria-labelledby="title desc">
+  <title id="title">The functions and the files of vibebrass.lib</title>
+  <desc id="desc">trumpet.dsp and the other instruments call brass_ui, stage.dsp calls stage_ui: both add controls to player, which plays brass with the gestures of a key; stage_ui also calls soloist, a room for one musician. The programs of the plugin and of the page call brass, the noises and room with the controls of host.lib. brass is made of lips, mouthpipe, steepen and bells. The numbers of an instrument and those of the halls are in libraries of their own.</desc>
+  <style>
+    text { fill: #24292f; font-size: 13px }
+    .bt { font-size: 16px; font-weight: bold }
+    .t { font-size: 14.5px; font-weight: bold }
+    .rate { fill: #57606a; font-style: italic }
+    .l { fill: #57606a; font-size: 12px }
+    .k, .f { font-family: Menlo, Consolas, monospace; font-size: 11.5px }
+    .k { fill: #b0440a; font-weight: bold }
+    .f { fill: #57606a }
+    .b1 { fill: #fdf0e2 } .b2 { fill: #e6eff9 } .b3 { fill: #e9f4e6 } .b4 { fill: #f0ebf7 } .b5 { fill: #f3f1ea }
+    .box { fill: #ffffff; stroke: #6e7781; stroke-width: 1.2 }
+    .key { stroke: #24292f; stroke-width: 2.2 }
+    .s { fill: none; stroke: #24292f; stroke-width: 1.8 }
+    .c { fill: none; stroke: #b0440a; stroke-width: 1.6; stroke-dasharray: 5 4 }
+  </style>
+  <defs>
+    <marker id="s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#24292f"/></marker>
+    <marker id="c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#b0440a"/></marker>
+  </defs>
+  <rect width="1000" height="724" fill="#ffffff"/>
+  <rect x="10" y="10" width="980" height="98" rx="10" class="b1"/>
+  <rect x="10" y="134" width="980" height="100" rx="10" class="b2"/>
+  <rect x="10" y="260" width="980" height="104" rx="10" class="b3"/>
+  <rect x="10" y="390" width="980" height="190" rx="10" class="b4"/>
+  <rect x="10" y="606" width="980" height="74" rx="10" class="b5"/>
+  <text x="34" y="34" class="bt" text-anchor="start">Programs</text>
+  <rect x="34" y="42" width="250" height="54" rx="7" class="box"/>
+  <text x="159.0" y="65.5" class="t" text-anchor="middle">Five instruments to play</text>
+  <text x="159.0" y="83.5" class="f" text-anchor="middle">trumpet.dsp … tuba.dsp</text>
+  <rect x="314" y="42" width="220" height="54" rx="7" class="box"/>
+  <text x="424.0" y="65.5" class="t" text-anchor="middle">One in a hall</text>
+  <text x="424.0" y="83.5" class="f" text-anchor="middle">stage.dsp</text>
+  <rect x="564" y="42" width="410" height="54" rx="7" class="box"/>
+  <text x="769.0" y="65.5" class="t" text-anchor="middle">Plugin and web page</text>
+  <text x="769.0" y="83.5" class="f" text-anchor="middle">trumpet_host.dsp …, seat.dsp, hall.dsp; host.lib</text>
+  <text x="34" y="158" class="bt" text-anchor="start">Instruments to play</text>
+  <rect x="34" y="168" width="250" height="50" rx="7" class="box"/>
+  <text x="159.0" y="189.5" class="t" text-anchor="middle">brass_ui</text>
+  <text x="159.0" y="207.5" class="d" text-anchor="middle">its controls</text>
+  <rect x="314" y="168" width="220" height="50" rx="7" class="box"/>
+  <text x="424.0" y="189.5" class="t" text-anchor="middle">stage_ui</text>
+  <text x="424.0" y="207.5" class="d" text-anchor="middle">its controls, and those of a hall</text>
+  <path d="M219 96 L219 168" class="s" marker-end="url(#s)"/>
+  <path d="M424 96 L424 168" class="s" marker-end="url(#s)"/>
+  <text x="34" y="284" class="bt" text-anchor="start">Instruments and halls</text>
+  <rect x="34" y="294" width="250" height="54" rx="7" class="box"/>
+  <text x="159.0" y="317.5" class="t" text-anchor="middle">player</text>
+  <text x="159.0" y="335.5" class="f" text-anchor="middle">key, gate, breath …</text>
+  <rect x="314" y="294" width="220" height="54" rx="7" class="box"/>
+  <text x="424.0" y="317.5" class="t" text-anchor="middle">soloist</text>
+  <text x="424.0" y="335.5" class="d" text-anchor="middle">one musician in a room</text>
+  <rect x="564" y="294" width="190" height="54" rx="7" class="box key"/>
+  <text x="659.0" y="317.5" class="t" text-anchor="middle">brass</text>
+  <text x="659.0" y="335.5" class="d" text-anchor="middle">without hands</text>
+  <rect x="784" y="294" width="190" height="54" rx="7" class="box key"/>
+  <text x="879.0" y="317.5" class="t" text-anchor="middle">room</text>
+  <text x="879.0" y="335.5" class="d" text-anchor="middle">seat and reverb</text>
+  <path d="M219 218 L219 294" class="s" marker-end="url(#s)"/>
+  <path d="M359 218 L359 246 L259 246 L259 294" class="s" marker-end="url(#s)"/>
+  <path d="M459 218 L459 294" class="s" marker-end="url(#s)"/>
+  <path d="M659 96 L659 294" class="s" marker-end="url(#s)"/>
+  <path d="M879 96 L879 294" class="s" marker-end="url(#s)"/>
+  <path d="M84 348 L84 376 L609 376 L609 348" class="s" marker-end="url(#s)"/>
+  <path d="M534 321 L549 321 L549 280 L829 280 L829 294" class="s" marker-end="url(#s)"/>
+  <text x="34" y="414" class="bt" text-anchor="start">Parts</text>
+  <rect x="34" y="424" width="220" height="54" rx="7" class="box"/>
+  <text x="144.0" y="447.5" class="t" text-anchor="middle">lips</text>
+  <text x="144.0" y="465.5" class="d" text-anchor="middle">and the cup</text>
+  <path d="M144 400 L144 424" class="s" marker-end="url(#s)"/>
+  <rect x="274" y="424" width="220" height="54" rx="7" class="box"/>
+  <text x="384.0" y="447.5" class="t" text-anchor="middle">mouthpipe</text>
+  <text x="384.0" y="465.5" class="d" text-anchor="middle">cells of air</text>
+  <path d="M384 400 L384 424" class="s" marker-end="url(#s)"/>
+  <rect x="514" y="424" width="220" height="54" rx="7" class="box"/>
+  <text x="624.0" y="447.5" class="t" text-anchor="middle">steepen</text>
+  <text x="624.0" y="465.5" class="d" text-anchor="middle">the brassy tube</text>
+  <path d="M624 400 L624 424" class="s" marker-end="url(#s)"/>
+  <rect x="754" y="424" width="220" height="54" rx="7" class="box"/>
+  <text x="864.0" y="447.5" class="t" text-anchor="middle">bells</text>
+  <text x="864.0" y="465.5" class="d" text-anchor="middle">and their mutes</text>
+  <path d="M864 400 L864 424" class="s" marker-end="url(#s)"/>
+  <path d="M709 348 L709 400" class="s"/>
+  <path d="M144 400 L864 400" class="s"/>
+  <rect x="34" y="508" width="220" height="54" rx="7" class="box"/>
+  <text x="144.0" y="531.5" class="t" text-anchor="middle">brightness, behindBell</text>
+  <text x="144.0" y="549.5" class="d" text-anchor="middle">filters of the sound</text>
+  <rect x="274" y="508" width="460" height="54" rx="7" class="box"/>
+  <text x="504.0" y="531.5" class="t" text-anchor="middle">valveKnock, valveKnockOf, slideNoise, breath</text>
+  <text x="504.0" y="549.5" class="d" text-anchor="middle">noises, for player and for a host</text>
+  <rect x="754" y="508" width="220" height="54" rx="7" class="box"/>
+  <text x="864.0" y="531.5" class="t" text-anchor="middle">loudness, softEnd</text>
+  <text x="864.0" y="549.5" class="d" text-anchor="middle">from Pa to a signal</text>
+  <text x="34" y="630" class="bt" text-anchor="start">Data</text>
+  <rect x="120" y="616" width="530" height="54" rx="7" class="box"/>
+  <text x="385.0" y="639.5" class="t" text-anchor="middle">The numbers I of each instrument, for 96 kHz</text>
+  <text x="385.0" y="657.5" class="f" text-anchor="middle">trumpet.lib, horn.lib, tenor_trombone.lib, bass_trombone.lib, tuba.lib</text>
+  <rect x="680" y="616" width="294" height="54" rx="7" class="box"/>
+  <text x="827.0" y="639.5" class="t" text-anchor="middle">The four halls</text>
+  <text x="827.0" y="657.5" class="f" text-anchor="middle">halls.lib</text>
+  <path d="M34 706 L70 706" class="s" marker-end="url(#s)"/>
+  <text x="78" y="710" class="d" text-anchor="start">calls</text>
+</svg>

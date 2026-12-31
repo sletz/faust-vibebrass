@@ -1,0 +1,40 @@
+declare license "GPL-3.0-only";
+// What a host sets. The player of a brass instrument has its hands in the host, which gives at each sample the fourteen controls of `brass`
+// as audio inputs, and the rest with widgets.
+//
+// A compiler takes an audio input for a number from -1 to 1, and sizes the delay lines by it: the lengths of the tube come in units of 4096
+// samples, the places of the plunger in units of 8.
+si = library("signals.lib");
+vb = library("vibebrass.lib");
+
+musician(I) = si.bus(5), par(i, 2, *(4096)), si.bus(2), par(i, 2, *(8)), si.bus(3) : \(mouth, frequency, opening, mass, quality, delayA, delayB, fade, breath, placeA, placeB, buzz, buzzFrequency, buzzLead).(
+        vb.brass(I, tube(0), tube(1), mouth, frequency, opening, mass, quality, delayA, delayB, fade, breath, placeA, placeB, buzz, buzzFrequency, buzzLead, vb.breath(seed)))
+    : vb.brightness(tone) : +(knock) : +(slide) <: _, vb.behindBell(radius)
+with {
+    tube(k) = nentry("tube %k", 0, 0, 1000, 1) : int;
+    seed = nentry("seed", 1, 0, 1000, 1) : int;
+    tone = nentry("tone", 0, -1, 1, 0.0001) : late;
+    radius = nentry("radius", ba.take(1, I.radius), 0.005, 1, 0.0001) : si.smooth(exp(0 - 1/(0.0015*I.rate))*1');
+    knock = vb.valveKnockOf(nentry("h:knock/level", 0, 0, 100, 0.0001), detuned, gained, changes(nentry("h:knock/count", 0, 0, 1000000, 1)));
+    detuned(m) = nentry("h:knock/detuned %m", 1, 0.9, 1.1, 0.0001);
+    gained(m) = nentry("h:knock/gain %m", 1, 0, 2, 0.0001);
+    slide = vb.slideNoise(nentry("h:slide/level", 0, 0, 100, 0.0001), nentry("h:slide/seconds", 0.1, 0, 10, 0.0001), changes(nentry("h:slide/count", 0, 0, 1000000, 1)), vb.breath(seed + 100));
+    changes(x) = x != x' : late;
+    late = @(3);                                             // as the sound of the bell is: see `bells`
+    ba = library("basics.lib");
+};
+
+// The scene, from the numbers of the host
+stage = vb.room[
+    hall = nentry("h:scene/hall", 1, 0, 3, 1) : int;
+    array = nentry("h:scene/array", 2, 0, 6, 1) : int;
+    back = nentry("h:scene/back", 2.8, -3, 20, 0.01);
+    height = nentry("h:scene/height", 1.8, 0.5, 12, 0.01);
+    level = nentry("h:scene/level", 1, 0, 4, 0.0001);
+    sooner = nentry("h:scene/sooner", 0, 0, 30000, 1) : int;
+    mixing = nentry("h:scene/mixing", 0.05, 0, 1, 0.000001);
+    farthest = nentry("h:scene/farthest", 0.01, 0, 1, 0.000001);
+];
+seat = stage.seat(nentry("h:bell/x", 6, 0, 100, 0.0001), nentry("h:bell/y", 5, 0, 100, 0.0001), nentry("h:bell/z", 1.4, 0, 100, 0.0001),      // m
+                  nentry("h:bell/sideways", 0, -1, 1, 0.0001), nentry("h:bell/onward", 1, -1, 1, 0.0001), nentry("h:bell/upward", 0, -1, 1, 0.0001));
+hall = stage.reverb;

@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" font-family="Helvetica, Arial, sans-serif" role="img" aria-labelledby="title desc">
+  <title id="title">The structure of the physical model of vibebrass.lib</title>
+  <desc id="desc">The hands choose the breath, the tension of the lips, one of the lengths of the tube and the mute. The lips let a flow into the mouthpipe; the wave goes on through the tube, where it steepens, to the bell. The bell sends a part of it back, through one of two delays, to the lips, and lets the rest out. The noises of the valves and of the slide are added. What goes behind the bell is duller. In a hall, a seat gives the direct sound and the reflections of a musician, and the reverberation is that of the sum of the seats.</desc>
+  <style>
+    text { fill: #24292f; font-size: 13px }
+    .bt { font-size: 16px; font-weight: bold }
+    .t { font-size: 14.5px; font-weight: bold }
+    .rate { fill: #57606a; font-style: italic }
+    .l { fill: #57606a; font-size: 12px }
+    .k, .f { font-family: Menlo, Consolas, monospace; font-size: 11.5px }
+    .k { fill: #b0440a; font-weight: bold }
+    .f { fill: #57606a }
+    .b1 { fill: #fdf0e2 } .b2 { fill: #e6eff9 } .b3 { fill: #e9f4e6 } .b4 { fill: #f0ebf7 } .b5 { fill: #f3f1ea }
+    .box { fill: #ffffff; stroke: #6e7781; stroke-width: 1.2 }
+    .key { stroke: #24292f; stroke-width: 2.2 }
+    .s { fill: none; stroke: #24292f; stroke-width: 1.8 }
+    .c { fill: none; stroke: #b0440a; stroke-width: 1.6; stroke-dasharray: 5 4 }
+  </style>
+  <defs>
+    <marker id="s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#24292f"/></marker>
+    <marker id="c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#b0440a"/></marker>
+  </defs>
+  <rect width="1000" height="1000" fill="#ffffff"/>
+  <rect x="10" y="10" width="980" height="144" rx="10" class="b1"/>
+  <rect x="10" y="176" width="980" height="330" rx="10" class="b2"/>
+  <rect x="10" y="530" width="980" height="138" rx="10" class="b3"/>
+  <rect x="10" y="692" width="980" height="230" rx="10" class="b4"/>
+  <text x="34" y="34" class="bt" text-anchor="start">Hands</text>
+  <text x="974" y="34" class="rate" text-anchor="end">player, or a host · one gesture each 16 samples, straight lines between</text>
+  <rect x="34" y="46" width="210" height="94" rx="7" class="box"/>
+  <text x="139.0" y="72.5" class="t" text-anchor="middle">Breath</text>
+  <text x="139.0" y="90.5" class="d" text-anchor="middle">pressure of a note, pp to ff</text>
+  <text x="139.0" y="107.5" class="k" text-anchor="middle">ways</text>
+  <text x="139.0" y="124.5" class="f" text-anchor="middle">mouth</text>
+  <rect x="274" y="46" width="210" height="94" rx="7" class="box"/>
+  <text x="379.0" y="72.5" class="t" text-anchor="middle">Lips</text>
+  <text x="379.0" y="90.5" class="d" text-anchor="middle">their tension, and their buzz</text>
+  <text x="379.0" y="107.5" class="k" text-anchor="middle">lip_mass, lip_soft, lip_loud</text>
+  <text x="379.0" y="124.5" class="f" text-anchor="middle">frequency, opening, mass</text>
+  <rect x="514" y="46" width="210" height="94" rx="7" class="box"/>
+  <text x="619.0" y="72.5" class="t" text-anchor="middle">Valves or slide</text>
+  <text x="619.0" y="90.5" class="d" text-anchor="middle">the next tube, or a glide</text>
+  <text x="619.0" y="107.5" class="k" text-anchor="middle">delays, pressed</text>
+  <text x="619.0" y="124.5" class="f" text-anchor="middle">routeA, routeB, delayA …</text>
+  <rect x="754" y="46" width="220" height="94" rx="7" class="box"/>
+  <text x="864.0" y="72.5" class="t" text-anchor="middle">Mute</text>
+  <text x="864.0" y="90.5" class="d" text-anchor="middle">chosen before a note</text>
+  <text x="864.0" y="107.5" class="k" text-anchor="middle">variant, places</text>
+  <text x="864.0" y="124.5" class="f" text-anchor="middle">placeA, placeB: a plunger</text>
+  <text x="34" y="200" class="bt" text-anchor="start">The instrument</text>
+  <text x="974" y="200" class="rate" text-anchor="end">audio rate, 96 kHz · brass</text>
+  <rect x="34" y="216" width="190" height="116" rx="7" class="box key"/>
+  <text x="129.0" y="245.0" class="t" text-anchor="middle">Lips</text>
+  <text x="129.0" y="263.0" class="d" text-anchor="middle">two masses on a spring;</text>
+  <text x="129.0" y="280.0" class="d" text-anchor="middle">the flow, with the cup,</text>
+  <text x="129.0" y="297.0" class="d" text-anchor="middle">is solved at every sample</text>
+  <text x="129.0" y="314.0" class="k" text-anchor="middle">lip_width, compliance</text>
+  <rect x="284" y="216" width="190" height="116" rx="7" class="box"/>
+  <text x="379.0" y="253.5" class="t" text-anchor="middle">Mouthpipe</text>
+  <text x="379.0" y="271.5" class="d" text-anchor="middle">78 to 261 cells that</text>
+  <text x="379.0" y="288.5" class="d" text-anchor="middle">scatter two waves</text>
+  <text x="379.0" y="305.5" class="k" text-anchor="middle">cells, scatter</text>
+  <rect x="534" y="216" width="190" height="116" rx="7" class="box"/>
+  <text x="629.0" y="253.5" class="t" text-anchor="middle">Tube</text>
+  <text x="629.0" y="271.5" class="d" text-anchor="middle">the crests go faster:</text>
+  <text x="629.0" y="288.5" class="d" text-anchor="middle">a loud note is brassy</text>
+  <text x="629.0" y="305.5" class="k" text-anchor="middle">segments, steepening</text>
+  <rect x="784" y="216" width="190" height="116" rx="7" class="box key"/>
+  <text x="879.0" y="245.0" class="t" text-anchor="middle">Bell</text>
+  <text x="879.0" y="263.0" class="d" text-anchor="middle">768 to 4096 coefficients for</text>
+  <text x="879.0" y="280.0" class="d" text-anchor="middle">what goes back, 256 to 2048</text>
+  <text x="879.0" y="297.0" class="d" text-anchor="middle">for what goes out</text>
+  <text x="879.0" y="314.0" class="k" text-anchor="middle">responses</text>
+  <rect x="409" y="392" width="440" height="90" rx="7" class="box"/>
+  <text x="629.0" y="416.5" class="t" text-anchor="middle">The way home</text>
+  <text x="629.0" y="434.5" class="d" text-anchor="middle">two delays, of the tubes A and B, read between the samples</text>
+  <text x="629.0" y="451.5" class="d" text-anchor="middle">fade: from one to the other, in the time of a valve</text>
+  <text x="629.0" y="468.5" class="k" text-anchor="middle">rate, delays</text>
+  <path d="M172 140 L172 216" class="c" marker-end="url(#c)"/>
+  <path d="M379 140 L379 192 L202 192 L202 216" class="c" marker-end="url(#c)"/>
+  <path d="M619 140 L619 192 L752 192 L752 392" class="c" marker-end="url(#c)"/>
+  <path d="M804 140 L804 216" class="c" marker-end="url(#c)"/>
+  <path d="M224 246 L284 246" class="s" marker-end="url(#s)"/>
+  <text x="254" y="239" class="l" text-anchor="middle">flow</text>
+  <path d="M284 296 L224 296" class="s" marker-end="url(#s)"/>
+  <text x="254" y="313" class="l" text-anchor="middle">echo</text>
+  <path d="M474 246 L534 246" class="s" marker-end="url(#s)"/>
+  <path d="M724 246 L784 246" class="s" marker-end="url(#s)"/>
+  <path d="M879 332 L879 452 L849 452" class="s" marker-end="url(#s)"/>
+  <text x="889" y="380" class="l" text-anchor="start">what goes back</text>
+  <path d="M409 437 L379 437 L379 332" class="s" marker-end="url(#s)"/>
+  <text x="369" y="380" class="l" text-anchor="end">to the lips</text>
+  <path d="M974 274 L984 274 L984 518 L172 518 L172 566" class="s" marker-end="url(#s)"/>
+  <text x="34" y="554" class="bt" text-anchor="start">The sound</text>
+  <text x="974" y="554" class="rate" text-anchor="end">audio rate · Pa at 1 m</text>
+  <rect x="34" y="566" width="190" height="84" rx="7" class="box"/>
+  <text x="129.0" y="596.0" class="t" text-anchor="middle">Brightness</text>
+  <text x="129.0" y="614.0" class="d" text-anchor="middle">± 7 dB in the treble</text>
+  <text x="129.0" y="631.0" class="f" text-anchor="middle">brightness</text>
+  <rect x="284" y="566" width="190" height="84" rx="7" class="box"/>
+  <text x="379.0" y="596.0" class="t" text-anchor="middle">Noises</text>
+  <text x="379.0" y="614.0" class="d" text-anchor="middle">valves that land, a slide</text>
+  <text x="379.0" y="631.0" class="f" text-anchor="middle">valveKnock, slideNoise</text>
+  <circle cx="554" cy="608" r="10" class="box"/>
+  <text x="554" y="613" class="t" text-anchor="middle">+</text>
+  <rect x="634" y="556" width="150" height="46" rx="7" class="box"/>
+  <text x="709.0" y="584.0" class="t" text-anchor="middle">Ahead of the bell</text>
+  <rect x="634" y="614" width="150" height="46" rx="7" class="box"/>
+  <text x="709.0" y="633.5" class="t" text-anchor="middle">Behind it</text>
+  <text x="709.0" y="651.5" class="f" text-anchor="middle">behindBell</text>
+  <rect x="824" y="566" width="150" height="84" rx="7" class="box"/>
+  <text x="899.0" y="596.0" class="t" text-anchor="middle">Alone</text>
+  <text x="899.0" y="614.0" class="d" text-anchor="middle">loudness, softEnd</text>
+  <text x="899.0" y="631.0" class="f" text-anchor="middle">brass_ui</text>
+  <path d="M224 596 L254 596 L254 554 L554 554 L554 598" class="s" marker-end="url(#s)"/>
+  <path d="M474 608 L544 608" class="s" marker-end="url(#s)"/>
+  <path d="M564 608 L598 608 L598 579 L634 579" class="s" marker-end="url(#s)"/>
+  <path d="M598 608 L598 637 L634 637" class="s" marker-end="url(#s)"/>
+  <circle cx="598" cy="608" r="3.2" fill="#24292f"/>
+  <path d="M784 579 L824 579" class="s" marker-end="url(#s)"/>
+  <text x="34" y="716" class="bt" text-anchor="start">The hall</text>
+  <text x="974" y="716" class="rate" text-anchor="end">audio rate · room: 4 halls, 7 arrays of microphones</text>
+  <rect x="34" y="736" width="250" height="160" rx="7" class="box key"/>
+  <text x="159.0" y="778.5" class="t" text-anchor="middle">A seat</text>
+  <text x="159.0" y="796.5" class="d" text-anchor="middle">25 ways to each microphone:</text>
+  <text x="159.0" y="813.5" class="d" text-anchor="middle">the direct sound, a wall, two walls;</text>
+  <text x="159.0" y="830.5" class="d" text-anchor="middle">where the bell points</text>
+  <text x="159.0" y="847.5" class="k" text-anchor="middle">sizes, reflections</text>
+  <text x="159.0" y="864.5" class="f" text-anchor="middle">seat</text>
+  <circle cx="354" cy="816" r="10" class="box"/>
+  <text x="354" y="821" class="t" text-anchor="middle">+</text>
+  <rect x="424" y="736" width="210" height="72" rx="7" class="box"/>
+  <text x="529.0" y="760.0" class="t" text-anchor="middle">Walls</text>
+  <text x="529.0" y="778.0" class="d" text-anchor="middle">7 classes of reflections, 7 bands</text>
+  <text x="529.0" y="795.0" class="k" text-anchor="middle">reflections</text>
+  <rect x="424" y="824" width="210" height="72" rx="7" class="box"/>
+  <text x="529.0" y="848.0" class="t" text-anchor="middle">Late field</text>
+  <text x="529.0" y="866.0" class="d" text-anchor="middle">336 echoes, 16 lines that turn</text>
+  <text x="529.0" y="883.0" class="k" text-anchor="middle">echo_time, field, network</text>
+  <rect x="694" y="736" width="160" height="160" rx="7" class="box key"/>
+  <text x="774.0" y="787.0" class="t" text-anchor="middle">Diffuse sound</text>
+  <text x="774.0" y="805.0" class="d" text-anchor="middle">both outputs have in</text>
+  <text x="774.0" y="822.0" class="d" text-anchor="middle">common what these</text>
+  <text x="774.0" y="839.0" class="d" text-anchor="middle">microphones have</text>
+  <text x="774.0" y="856.0" class="f" text-anchor="middle">reverb</text>
+  <rect x="894" y="776" width="80" height="80" rx="7" class="box"/>
+  <text x="934.0" y="821.0" class="t" text-anchor="middle">Stereo</text>
+  <path d="M709 660 L709 676 L159 676 L159 736" class="s" marker-end="url(#s)"/>
+  <path d="M284 816 L344 816" class="s" marker-end="url(#s)"/>
+  <path d="M354 880 L354 826" class="s" marker-end="url(#s)"/>
+  <text x="354" y="898" class="l" text-anchor="middle">the other seats</text>
+  <path d="M364 816 L394 816 L394 772 L424 772" class="s" marker-end="url(#s)"/>
+  <path d="M394 816 L394 860 L424 860" class="s" marker-end="url(#s)"/>
+  <circle cx="394" cy="816" r="3.2" fill="#24292f"/>
+  <path d="M634 772 L694 772" class="s" marker-end="url(#s)"/>
+  <path d="M634 860 L694 860" class="s" marker-end="url(#s)"/>
+  <path d="M854 816 L894 816" class="s" marker-end="url(#s)"/>
+  <text x="34" y="966" class="k" text-anchor="start">cells</text>
+  <text x="80" y="966" class="d" text-anchor="start">number of the instrument I, or of a hall</text>
+  <text x="350" y="966" class="f" text-anchor="start">mouth</text>
+  <text x="400" y="966" class="d" text-anchor="start">name in the library</text>
+  <path d="M570 962 L606 962" class="s" marker-end="url(#s)"/>
+  <text x="614" y="966" class="d" text-anchor="start">sound</text>
+  <path d="M690 962 L726 962" class="c" marker-end="url(#c)"/>
+  <text x="734" y="966" class="d" text-anchor="start">control</text>
+</svg>

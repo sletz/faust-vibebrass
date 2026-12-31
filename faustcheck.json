@@ -1,0 +1,52 @@
+{
+ "comment": "The instruments of dsp/ that play alone, at the sample rate of their numbers. The suite sr does not apply: at another rate they are out of tune, by design.",
+ "includes": [
+  "dsp"
+ ],
+ "faustprobe": "rust",
+ "baselines": {
+  "pitch": "tests/pitch-baseline.json"
+ },
+ "options": {
+  "extremes": {
+   "faust": "faust-rs",
+   "precision": "double",
+   "rates": "96000"
+  },
+  "jumps": {
+   "faust": "faust-rs",
+   "precision": "double",
+   "rates": "96000"
+  },
+  "reinit": {
+   "faust": "faust-rs",
+   "precision": "double"
+  },
+  "long": {
+   "faust": "faust-rs",
+   "seconds": 60,
+   "rate": 96000
+  },
+  "precision": {
+   "faust": "faust-rs",
+   "rates": "96000"
+  },
+  "pitch": {
+   "precision": "double",
+   "settings": "{\"default\": {}}",
+   "rates": "96000"
+  },
+  "clicks": {
+   "precision": "double",
+   "rates": "96000"
+  }
+ },
+ "cases": [
+  {"dsp": "dsp/trumpet.dsp", "options": {"pitch": {"notes": "52,57,64,67~70,79"}}},
+  {"dsp": "dsp/horn.dsp", "options": {"pitch": {"notes": "41,48,57,60~63,72"}}},
+  {"dsp": "dsp/tenor_trombone.dsp", "options": {"pitch": {"notes": "40,46,53,57~60,67"}}},
+  {"dsp": "dsp/bass_trombone.dsp", "options": {"pitch": {"notes": "36,43,50,52~55,62"}}},
+  {"dsp": "dsp/tuba.dsp", "options": {"pitch": {"notes": "28,34,41,45~48,55"}}},
+  {"dsp": "dsp/stage.dsp", "options": {"pitch": {"notes": "57,64,67,79"}}}
+ ]
+}

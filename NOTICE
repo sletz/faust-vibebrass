@@ -1,0 +1,32 @@
+Faust VibeBrass
+===============
+
+Copyright (C) 2026 Pemace Electro (VibeBrass: the model, the instruments, the
+hands, the halls)
+Copyright (C) 2026 Stéphane Letz (GRAME) (the Faust port, its plugin and its
+web page)
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License, version 3, as published by the
+Free Software Foundation (SPDX: GPL-3.0-only). It is distributed in the hope
+that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the file
+LICENSE, or https://www.gnu.org/licenses/.
+
+The port is a modified version of VibeBrass (the commit of
+reference/UPSTREAM_COMMIT), made in December 2026: its signal processing
+rewritten in Faust (dsp/), its hands adapted to it (plugin/third_party/
+vibebrass), its five instruments converted (instruments/, dsp/), a new plugin
+(plugin/) and a new web page (web/).
+The pieces of music/pieces.txt are public domain tunes, and a few written for
+this project.
+
+The binaries of the plugin also contain:
+
+- iPlug2, Copyright (C) the iPlug 2 Developers (zlib-like license), with the
+  libraries it includes, among them NanoVG and MetalNanoVG (zlib), RtAudio and
+  RtMidi (MIT), and nlohmann/json (MIT): https://github.com/iPlug2/iPlug2
+- the VST3 SDK, Copyright (C) Steinberg Media Technologies GmbH (MIT license).
+  VST is a trademark of Steinberg Media Technologies GmbH.
+- CLAP and clap-helpers, Copyright (C) Alexandre Bique (MIT license).
+- the Roboto font, Copyright (C) Google (Apache License 2.0).

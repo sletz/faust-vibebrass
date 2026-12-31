@@ -1,0 +1,50 @@
+:root { --ground: #1b1814; --panel: #29241d; --button: #42382a; --line: #544732; --brass: #c98e2d; --gold: #e8ba58; --ivory: #f4ead4; --faded: #b2a183; --ink: #1b1814; --green: #74966e; --dark-green: #425c3f; }
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 1200px; padding: 14px; background: var(--ground); color: var(--ivory); font: 14px/1.4 system-ui, sans-serif; }
+header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+h1 { margin: 0 12px 0 0; font-size: 22px; font-weight: 500; color: var(--gold); }
+h1 small { font-size: 12px; font-weight: 400; color: var(--faded); }
+h2 { margin: 0; font-size: 17px; font-weight: 500; color: var(--gold); }
+#status { margin-left: auto; color: var(--faded); font-variant-numeric: tabular-nums; }
+button, select { min-height: 34px; padding: 6px 12px; border: 0; border-radius: 5px; background: var(--button); color: var(--ivory); font: inherit; cursor: pointer; }
+select { border: 1px solid var(--line); background: var(--panel); }
+button:hover { filter: brightness(1.15); }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+button.lit, button[aria-pressed=true] { background: var(--gold); color: var(--ink); }
+#chairs { display: grid; grid-template-columns: repeat(auto-fit, minmax(134px, 1fr)); gap: 6px; }
+#chairs div { padding: 5px 6px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); cursor: pointer; }
+#chairs div.chosen { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+#chairs div.plays { background: var(--brass); }
+#chairs p { display: flex; justify-content: space-between; margin: 0 2px 4px; font-size: 12px; color: var(--faded); }
+#chairs div.plays p { color: var(--ink); }
+#chairs select { width: 100%; min-height: 28px; padding: 3px 4px; }
+#middle { display: grid; grid-template-columns: minmax(260px, 2fr) 3fr; gap: 10px; margin: 10px 0; }
+#plan { display: block; width: 100%; height: 250px; border-radius: 8px; background: var(--panel); touch-action: none; cursor: pointer; }
+#musician { padding: 10px 14px; border-radius: 8px; background: var(--panel); }
+#musician header { justify-content: space-between; margin: 0 0 4px; }
+#musician p { margin: 6px 0 4px; font-size: 12px; color: var(--faded); }
+#musician .choices { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+#musician button { min-height: 29px; padding: 3px 6px; font-size: 13px; }
+#keys { position: relative; height: 84px; margin: 10px 0 14px; touch-action: none; user-select: none; -webkit-user-select: none; }
+#keys i { position: absolute; top: 0; height: 100%; border: 1px solid var(--line); border-radius: 0 0 4px 4px; background: var(--ivory); cursor: pointer; }
+#keys i.black { height: 60%; z-index: 1; background: #14110d; }
+#keys i.none { background: #5c5448; cursor: default; }
+#keys i.black.none { background: var(--line); }
+#keys i.switch { background: var(--green); }
+#keys i.black.switch { background: var(--dark-green); }
+#keys i.down { background: var(--gold); }
+#settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; }
+fieldset { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; align-content: start; min-width: 0; margin: 0; padding: 10px 14px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+legend { padding: 0 6px; color: var(--gold); }
+label { display: grid; grid-template-columns: 1fr auto; gap: 2px; align-content: start; font-size: 12px; color: var(--faded); }
+label.dead { opacity: 0.4; }
+body.learning label { cursor: crosshair; }
+body.learning label input, body.learning label select { pointer-events: none; }
+output { color: var(--ivory); font-variant-numeric: tabular-nums; }
+label input, label select { grid-column: 1 / -1; width: 100%; min-width: 0; accent-color: var(--brass); }
+label select { min-height: 28px; padding: 3px 6px; }
+footer { margin-top: 18px; font-size: 12px; color: var(--faded); }
+footer p { margin: 4px 0; }
+a { color: var(--gold); }
+kbd { padding: 0 4px; border: 1px solid var(--line); border-radius: 3px; font: inherit; }
+@media (max-width: 760px) { #middle { grid-template-columns: 1fr; } }

@@ -1,0 +1,4 @@
+// `brass` of vibebrass.lib with the controls of the Kernel of VibeBrass as inputs, for tests/compare_kernel.cpp: see dsp/host.lib for the units
+vb = library("vibebrass.lib"); si = library("signals.lib");
+process = si.bus(5), par(i, 2, *(4096)), si.bus(2), par(i, 2, *(8)), si.bus(3) : \(mouth, frequency, opening, mass, quality, delayA, delayB, fade, breath, placeA, placeB, buzz, buzzFrequency, buzzLead).(
+    vb.brass(library("INSTRUMENT.lib"), nentry("routeA", 0, 0, 1000, 1) : int, nentry("routeB", 0, 0, 1000, 1) : int, mouth, frequency, opening, mass, quality, delayA, delayB, fade, breath, placeA, placeB, buzz, buzzFrequency, buzzLead, 0));
