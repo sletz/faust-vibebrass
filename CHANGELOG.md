@@ -1,5 +1,11 @@
 # Changes
 
+## 0.5.1
+
+- The bells take the tubes of a new fingering at once: the delay of one sample that an error of faust-rs asked for is gone. A fingering
+  that changes as a block of four samples begins is heard four samples sooner. Nothing else changes in the sound.
+- The project now needs faust-rs 0.11.2, where this error is corrected.
+
 ## 0.5.0
 
 The first version of the Faust port of [VibeBrass](https://github.com/pemaceelectro-cmd/vibebrass) 0.1.0.
