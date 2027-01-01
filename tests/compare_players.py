@@ -4,7 +4,7 @@
     compare_players.py ORIGINAL PORTS VIBEBRASS [INSTRUMENT ...]
 
 ORIGINAL: build/original_play_performer; PORTS: the start of the names of the programs, build/port_player_. The player has the same hands for one key at a
-time: the attacks, the slurs, the mutes, the plunger. Nothing is random in either. The largest difference over each phrase is compared.
+time: the attacks, the slurs, the mutes, the plunger, the pitch wheel. Nothing is random in either. The largest difference over each phrase is compared.
 
 The first note starts at once: the performer computes nothing before it, while the lips of the player are already at rest.
 """
@@ -24,7 +24,7 @@ MUTES = ["open", "straight", "cup", "harmon", "plunger", "stopped"]
 
 
 def phrases(name):
-    """name, style, mute, then the keys: hop, key (0: let go), velocity."""
+    """name, style, mute, then the keys: hop, key (0: let go), velocity; or hop, "bend", semitones."""
     m = MIDDLE[name]
     for k, style in enumerate(STYLES):
         yield style, k, 0, [(0, m, 90), (3000, 0, 0), (3600, m + 7, 110), (6000, 0, 0), (9000, m - 5, 60), (12000, 0, 0)]
@@ -33,6 +33,8 @@ def phrases(name):
     yield "near slurs", 0, 0, [(1800 * k, m + x, 70 + 4 * k) for k, x in enumerate((0, 2, 4, 5, 7, 5, 4, 2, 0, -1, 0))] + [(21000, 0, 0)]
     yield "far slurs", 1, 0, [(1800 * k, m + x, 80) for k, x in enumerate((0, 7, 0, 12, 0, 4, -5, 7, -3))] + [(18000, 0, 0)]
     yield "slur of a third", 0, 0, [(0, m + 4, 100), (4500, m + 7, 100), (9000, 0, 0)]      # tests/pitch-baseline.json
+    yield "second thoughts", 0, 0, [(0, m, 90), (3000, m + 2, 90), (3060, m + 5, 90), (6000, m + 7, 90), (6050, m + 5, 90), (9000, 0, 0)]
+    yield "wheel", 0, 0, [(0, m, 90), (1500, "bend", 2), (4500, "bend", -2), (7500, m + 4, 90), (9000, "bend", 0.5), (10500, 0, 0)]
     yield "same key again", 0, 0, [(0, m, 90), (1500, 0, 0), (1520, m, 90), (3000, 0, 0), (3100, m, 90), (5000, 0, 0)]
 
 
@@ -41,6 +43,10 @@ def compare(job):
     end = keys[-1][0] + 1500
     left, right, held = [(0, f"articulation {STYLES[style]}"), (0, f"mute {MUTES[mute]}")], [(0, "articulation", style), (0, "mute", mute)], None
     for t, key, velocity in keys:
+        if key == "bend":
+            left.append((t, f"bend {velocity}"))
+            right.append((16 * t, "bend", velocity))
+            continue
         if key:
             left.append((t, f"on {key} {velocity}"))
             right += [(16 * t, "key", key), (16 * t, "velocity", velocity), (16 * t, "gate", 1)]
@@ -49,7 +55,7 @@ def compare(job):
         if not key:
             right.append((16 * t, "gate", 0))
         held = key
-    a = play(original, f"{theirs}/instruments/{THEIRS[name]}.vbinst", left + [(end, "end")])
+    a = play(original, f"{theirs}/instruments/{THEIRS[name]}.vbinst", left + [(end, "end")], chunk=1)          # the wheel moves hop by hop
     with tempfile.TemporaryDirectory() as d:
         Path(d, "m.txt").write_text("".join(f"{t} {n} {x}\n" for t, n, x in right))
         subprocess.run([ports + name, f"{d}/m.txt", f"{d}/o.f64", str(end / 6000)], check=True)

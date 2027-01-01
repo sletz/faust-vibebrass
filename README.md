@@ -5,7 +5,7 @@ web page. No sample is played: the lips, the air of the tube, the bell with its 
 computed, sample by sample.
 
 This is the Faust port of [VibeBrass](https://github.com/pemaceelectro-cmd/vibebrass) by Pemace Electro (C++ and Python,
-GPL-3.0), version 0.1.0, at the commit of [`reference/UPSTREAM_COMMIT`](reference/UPSTREAM_COMMIT). The instruments, their
+GPL-3.0), version 0.1.3, at the commit of [`reference/UPSTREAM_COMMIT`](reference/UPSTREAM_COMMIT). The instruments, their
 noises and the halls are Faust; in the plugin and on the page, the hands that slur, tongue and choose the valves are those of
 the original, in C++.
 
@@ -46,7 +46,7 @@ the original, in C++.
 A player blows between two lips, which open and close as many times a second as the note. The wave they make goes through
 the mouthpipe and the tube, where the crests of a loud note catch up with its troughs: that is what makes it brassy. The bell sends a
 part of the wave back, on which the lips lock, and lets the rest out. A valve goes from one tube to another, a slide makes the
-same one longer.
+same one longer. Under a slur, the lips bend the end of a note towards the next one, and a valve or a light tongue lets less sound through for a moment.
 
 ## The library
 
@@ -78,7 +78,7 @@ application.
 - **The band**: choose an ensemble at the top, or the instrument of each of the eight chairs. *Demo* plays a piece for it.
 - **MIDI**: each musician listens to a channel; those who share one play in unison. A key pressed while another is held is slurred. The
   green keys, which are silent, choose the articulation and the mute. Controller 2 is the breath, 1 the vibrato and 76 its rate, 74 the
-  brightness, 4 the plunger, 7 the level. *MIDI learn*, then a click on a knob, gives it another controller.
+  brightness, 4 the plunger, 7 the level. The pitch wheel moves the slide of a trombone, as far as it goes; the lips bend the other instruments. *MIDI learn*, then a click on a knob, gives it another controller.
 - **The hall**: four halls or none, seven arrays of microphones, which you drag on the plan; the musicians in a line, a square, an arc or two
   rows.
 - It runs at 96 kHz and converts to the rate of the session.
@@ -105,9 +105,9 @@ mouse, a touch screen, the computer keyboard, or a MIDI keyboard once *MIDI* is 
 | | The difference with the original |
 | --- | --- |
 | Lips to bell, every instrument, mute and dynamic | 1.0e-4 of the peak at worst (-80 dB) |
-| A musician: ten articulations, mutes, slurs, falls, bends, vibrato, plunger | 3.1e-4 of the peak at worst (-70 dB) |
+| A musician: ten articulations, mutes, slurs, falls, pitch wheel, vibrato, plunger | 3.1e-4 of the peak at worst (-70 dB) |
 | A quintet, four trombones, an octet, without a hall | -107 dB or less |
-| The same in the halls | 0.07 dB of level, 0.28 dB in any octave |
+| The same in the halls | 0.05 dB of level, 0.34 dB in any octave |
 | The halls alone, 97 scenes, impulse by impulse | -52 dB in the first 50 ms, -77 dB after |
 | The player whose hands are in Faust against the original | 1.1e-3 of the peak at worst (-59 dB), when a key is struck again |
 | Page against plugin | -152 dB or less |
@@ -116,8 +116,8 @@ The noises are drawn by other generators, so only their level is compared. [docs
 measured, and what differs on purpose.
 
 `make check-robust` runs [faustcheck](https://github.com/grame-cncm/faustcheck) on the six programs: controls at their bounds and
-jumping between them, clicks, second `init`, one minute held, single against double precision, pitch. The only deviation
-accepted, which VibeBrass has too, is in `tests/pitch-baseline.json` with its reason.
+jumping between them, clicks, second `init`, one minute held, single against double precision, pitch. The two deviations
+accepted, slurs that VibeBrass plays in the same way, are in `tests/pitch-baseline.json` with their reasons.
 
 ## What it costs
 

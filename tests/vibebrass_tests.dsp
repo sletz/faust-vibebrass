@@ -2,6 +2,7 @@
 // One program per test: faust-rs -I dsp -pn brass_test tests/vibebrass_tests.dsp
 ba = library("basics.lib");
 church = vb.room[hall = 3;];
+horn = library("horn.lib");
 no = library("noises.lib");
 os = library("oscillators.lib");
 same = \(m).(1);
@@ -17,8 +18,10 @@ behindBell_test = no.noise : vb.behindBell(0.06);
 valveKnock_test = vb.valveKnock(0.05, ba.pulse(9600));
 valveKnockOf_test = vb.valveKnockOf(0.05, same, same, ba.pulse(9600));
 slideNoise_test = vb.slideNoise(0.02, 0.08, ba.pulse(9600), vb.breath(2));
+slideRustle_test = vb.slideRustle(0.02, vb.breath(2));
 breath_test = vb.breath(1);
 loudness_test = vb.loudness;
+balance_test = vb.balance(horn, 1);
 softEnd_test = 2*no.noise : vb.softEnd;
 brass_test = vb.brass(trumpet, 0, 0, 4000, 470, 0.00006, 2, 12, 300, 300, 0, 0.02, 0, 0, 1, 466, 0, vb.breath(1));
 player_test = vb.player.play(trumpet, 65, 90, 1, 0, 0, 0.6, 0, 0, 0);

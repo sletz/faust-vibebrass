@@ -48,6 +48,8 @@ struct Seat {
 std::vector<Seat> seats(Layout layout, double spacing, int players);
 /// The bell of each player, inside the room, and what it sends ahead.
 std::vector<Source> bells(const Scene& scene, const std::vector<Kind>& players);
+/// Gain that makes this instrument as loud as the others at the same dynamics, in a room or without one.
+double balance(Kind kind, bool inRoom);
 
 /// The musicians of an ensemble, in the scene that was chosen last. "Main" and "audio" threads as in Player.h.
 class Placement {
@@ -73,6 +75,7 @@ private:
   struct Place {
     std::unique_ptr<FaustRoom> room;
     double pan[kMostSources][2] = {};
+    double balance[kMostSources] = {};                 // gain of each source
     int life = 0;                                      // samples it is still heard once nobody plays in it
   };
   std::unique_ptr<Place> make(const Scene& scene) const;

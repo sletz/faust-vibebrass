@@ -78,7 +78,7 @@ declare name "Brass instruments library";
 declare author "Grame, after VibeBrass by Pemace Electro";
 declare copyright "Copyright (C) 2026 Pemace Electro (VibeBrass), Grame (Faust port)";
 declare license "GPL-3.0-only";
-declare version "0.5.1";
+declare version "0.6.0";
 
 ma = library("maths.lib");
 ba = library("basics.lib");
@@ -127,8 +127,10 @@ _smooth(x) = y*y*(3 - 2*y) with { y = max(0, min(1, x)); };
 // * `valveKnock`
 // * `valveKnockOf`
 // * `slideNoise`
+// * `slideRustle`
 // * `breath`
 // * `loudness`
+// * `balance`
 // * `softEnd`
 //
 //==========================================================================================
@@ -561,13 +563,37 @@ with {
 //------------------------------------------------------------
 declare slideNoise author "Grame, after VibeBrass by Pemace Electro";
 declare slideNoise license "GPL-3.0-only";
-slideNoise(level, seconds, trigger, noise) = noise : fi.tf2(0.03, 0, -0.03, -1.92, 0.94) : *(level/loud*swell*swell)
+slideNoise(level, seconds, trigger, noise) = slideRustle(level*swell*swell, noise)
 with {
-    loud = 0.1;
     since = _since(trigger);
     size = int(seconds*ma.SR);
     swell = sin(ma.PI*min(since, size)/max(size, 1));
 };
+
+//----------------`(vb.)slideRustle`--------------------------------
+// The same rustle, as loud as one wants at each sample: for a slide that a pitch wheel moves, whose speed is not known in advance.
+//
+// #### Usage
+//
+// ```
+// slideRustle(level, noise) : _
+// ```
+//
+// Where:
+//
+// * `level`: rms, Pa. It follows the speed of the slide: `_pascals(I.slide_noise)` at 2 m/s
+// * `noise`: a white noise from -1 to 1, as that of `breath`. With the one of `slideNoise`, both share their filter
+//
+// #### Test
+//
+// ```
+// vb = library("vibebrass.lib");
+// slideRustle_test = vb.slideRustle(0.02, vb.breath(2));
+// ```
+//------------------------------------------------------------
+declare slideRustle author "Grame, after VibeBrass by Pemace Electro";
+declare slideRustle license "GPL-3.0-only";
+slideRustle(level, noise) = noise : fi.tf2(0.03, 0, -0.03, -1.92, 0.94) : *(level/loud) with { loud = 0.1; };
 
 //----------------`(vb.)breath`--------------------------------
 // A white noise from -1 to 1, for the air of `lips`: another one for each seed, so that two players do not breathe together.
@@ -612,6 +638,33 @@ breath(seed) = +(12345*(1 + 2*seed*1640531)) ~ *(1103515245) : /(2147483648.0);
 declare loudness author "Grame, after VibeBrass by Pemace Electro";
 declare loudness license "GPL-3.0-only";
 loudness = 0.2/_pascals(104);                                // a note of 104 dB at 1 m has 0.2 rms
+
+//----------------`(vb.)balance`--------------------------------
+// Gain that makes an instrument as loud as the others at the same dynamics, for a band: in a hall, where most of the sound of a horn goes backwards and a
+// trombone points at the listeners, or without one.
+//
+// #### Usage
+//
+// ```
+// balance(I, hall) : _
+// ```
+//
+// Where:
+//
+// * `I`: the numbers of the instrument, a library of `dsp/`
+// * `hall`: 1 in a hall, 0 without one; a constant
+//
+// #### Test
+//
+// ```
+// vb = library("vibebrass.lib");
+// horn = library("horn.lib");
+// balance_test = vb.balance(horn, 1);
+// ```
+//------------------------------------------------------------
+declare balance author "Grame, after VibeBrass by Pemace Electro";
+declare balance license "GPL-3.0-only";
+balance(I, hall) = ba.selectn(4, I.kind, 0, db(-1.8, -1.6), db(3, 1), db(0.7, -0.8)) : ba.db2linear with { db(there, without) = select2(hall, without, there); };
 
 //----------------`(vb.)softEnd`--------------------------------
 // Keeps a sound between -1 and 1: nothing changes up to 0.7, the rest is rounded.
@@ -700,7 +753,8 @@ with {
 // at 1 m, in Pa, with the noises of the breath, of the valves and of the slide. faust-rs only.
 //
 // A key pressed while another one is held is slurred: the lips go to the new note without the tongue, the valves cross and the slide glides, in the time
-// that the interval asks for. The way to play a key (which harmonic, which valves, how open the lips are) is read in `I.ways`. An articulation is one of:
+// that the interval asks for. The note before is bent towards the new one for 18 ms, which is then heard; a valve that moves, or a light tongue on a slide,
+// lets less sound through. No two slurs are alike. The way to play a key (which harmonic, which valves, how open the lips are) is read in `I.ways`. An articulation is one of:
 //
 // | | | |
 // | --- | --- | --- |
@@ -724,7 +778,7 @@ with {
 //
 // * `I`: the numbers of the instrument, a library of `dsp/`
 // * `equal`: 0 for the pitch that the instrument has by itself, 1 for equal temperament; 0.5 by default
-// * `life`: of the slow changes of the breath and of the lips that nobody plays: 1 by default, 0 for none
+// * `life`: of the slow changes of the breath and of the lips that nobody plays, and of what makes a slur differ from the last one: 1 by default, 0 for none
 // * `noise`: of the breath, of the valves and of the slide: 1 by default
 // * `key`: MIDI key. A key that the instrument does not have is not played
 // * `velocity`: 1 to 127, for the attack only: the level is that of `breath`
@@ -733,7 +787,7 @@ with {
 // * `mute`: 0 open, 1 straight, 2 cup, 3 harmon, 4 plunger, 5 stopped, taken when a note begins. A key is not played with a mute that the instrument does not have: see `I.variant`
 // * `breath`: 0 to 1, from pp to ff, at any time
 // * `vibrato`: 0 to 1
-// * `bend`: semitones
+// * `bend`: semitones, two at most. A trombone moves its slide, as far as it goes; otherwise the lips bend the note, which is softer
 // * `hand`: 0 to 1: how far the plunger is open
 //
 // #### Example
@@ -757,17 +811,18 @@ declare player author "Grame, after VibeBrass by Pemace Electro";
 declare player license "GPL-3.0-only";
 player = environment {
     equal = 0.5;                                             // from the pitch of the instrument (0) to equal temperament (1)
-    life = 1;                                                // of the slow changes that nobody plays: 0 for none
+    life = 1;                                                // of the slow changes that nobody plays, and of the chance in a slur: 0 for none
     noise = 1;                                               // of the breath, of the valves and of the slide
 
     play(I, key, velocity, gate, articulation, mute, breath, vibrato, bend, hand)
         = (_clock % H == 1, key, velocity, gate, articulation, mute, breath, vibrato, bend, hand, wander(1.7, 1), wander(9, 2), wander(3, 3))
-        : ondemand(_hands(I, equal, H))
-        : par(k, 12, ramp), int, int, si.bus(5)
-        : \(mouth, frequency, opening, mass, delayA, delayB, fade, placeA, placeB, buzz, buzzFrequency, buzzLead, routeA, routeB, knocks, valves, slides, metres, seconds).(
+        : ondemand(_hands(I, equal, life, H))
+        : par(k, 13, ramp), int, int, si.bus(5)
+        : \(mouth, frequency, opening, mass, delayA, delayB, fade, placeA, placeB, buzz, buzzFrequency, buzzLead, wheel, routeA, routeB, knocks, valves, slides, metres, seconds).(
             brass(I, routeA, routeB, mouth, frequency, opening, mass, I.lip_quality, delayA, delayB, fade, I.breath_noise*noise, placeA, placeB, buzz, buzzFrequency, buzzLead, _breath(1))
             + valveKnock(noise*_pascals(I.valve_noise)*sqrt(valves), knocks > knocks')
-            + slideNoise(noise*_pascals(I.slide_noise)*min(metres/(4*seconds), 1.5), seconds, slides > slides', _breath(2)))
+            + slideNoise(noise*_pascals(I.slide_noise)*min(metres/(4*seconds), 1.5), seconds, slides > slides', _breath(2))
+            + slideRustle(noise*_pascals(I.slide_noise)*wheel, _breath(2)))
     with {
         H = 16;                                              // samples between two gestures of the hands, which are straight lines from one to the next
         ramp(from, to) = from + (to - from)*((_clock - 1) % H)/H;
@@ -787,26 +842,43 @@ player = environment {
 
 //****************************** Internal: the hands of the player ******************************
 // A way to play a note: `v` is the row of the mute
-_way(I, v, key) = environment {
-    k = max(I.low_key, min(I.high_key, int(key))) - I.low_key;
+_way(I, v, asked) = environment {
+    key = int(asked);
+    k = max(I.low_key, min(I.high_key, key)) - I.low_key;
     get(j) = _table(I.ways, 19*(max(0, v)*(I.high_key - I.low_key + 1) + k) + j);
     speaks = (v >= 0) & (key >= I.low_key) & (key <= I.high_key) & (get(0) > 0);
     harmonic = int(get(1)); tube = int(get(2)); natural = get(3); tempered = get(4);
-    lift = get(5); rise = get(6); slide = get(7); beyond = get(8);
+    lift = get(5); rise = get(6); slide = get(7); outside = get(8);
     pressed = _table(I.pressed, tube);
     pitch(equal) = natural*pow(max(1e-9, tempered/max(1e-9, natural)), equal);
-    // what the lips and the tube do. layer: from 0, pp, to 4, ff
-    target(equal, layer, cents, j) = ba.selectn(5, j, pressure, own, I.lip_tension*max(pressure, 200)/(heavy*omega*omega), heavy, delay)
+    whole = harmonic*I.rate/max(1e-9, natural);              // samples of the whole tube
+    // what the lips and the tube do. layer: from 0, pp, to 4, ff; beyond: cents by which the lips are off the tube
+    target(equal, layer, cents, beyond, j) = ba.selectn(5, j, pressure, own, I.lip_tension*max(pressure, 200)/(heavy*omega*omega), heavy, delay)
     with {
         loud = max(0, min(4, layer));
         between(first) = low + (loud - n)*(get(first + n + 1) - low) with { n = int(min(loud, 3)); low = get(first + n); };
         pressure = exp(between(9))*max(0, min(1, 1 + layer));             // below pp, down to nothing
         f = pitch(equal)*2^(cents/1200);
-        own = f*(lift + I.lip_soft + (I.lip_loud - I.lip_soft)*loud/4);
-        heavy = I.lip_mass*pow(233.08/f, I.lip_slope);
+        buzzed = f*2^(beyond/1200);
+        own = buzzed*(lift + I.lip_soft + (I.lip_loud - I.lip_soft)*loud/4);
+        heavy = I.lip_mass*pow(233.08/buzzed, I.lip_slope);
         omega = 2*ma.PI*own;
         shorter = between(14) + 1200*log(f/natural)/log(2);
-        delay = _table(I.delays, tube) + 2*beyond*I.rate/_speed + harmonic*I.rate/natural*(2^(0 - shorter/1200) - 1);
+        delay = _table(I.delays, tube) + 2*outside*I.rate/_speed + harmonic*I.rate/natural*(2^(0 - shorter/1200) - 1);
+    };
+    // the pitch wheel. A slide goes as far as it can; the lips do the rest: they leave the resonance, which pulls the note by a part of their way only, so the
+    // tube gives what is missing, and the note gets softer. Cents of the tube, cents of the lips beyond it, dynamics that are lost, m of tube that the slide adds
+    wheel(layer, bend, j) = ba.selectn(4, j, cents - (0.16 + 0.6/max(1, harmonic))*off, off, min(lost, 0.7*max(layer, 0)), metres*(2^(0 - slid/1200) - 1))
+    with {
+        cents = 100*bend;
+        metres = max(0.1, whole*_speed/(2*I.rate));          // of the whole tube
+        slid = (I.kind == 1)*max(until(metres + I.slide_length - slide), min(until(metres - slide), cents));
+        until(length) = 1200*log(metres/max(0.01, length))/log(2);
+        lips = cents - slid;
+        down = lips < 0;
+        next = 1200*log((max(1, harmonic) + 1)/max(1, harmonic))/log(2);     // cents to the next harmonic, to which the note would jump
+        off = max(-0.3*next, min((I.kind != 2)*0.2*next, lips*select2(down, 0.5, 1)*pow(min(harmonic/4, 1), 1.5)));
+        lost = select2(down, 0.5, 0.65)*abs(lips)/100*max(0.4, min(1, layer/2));
     };
 };
 _variant(I, mute) = I.variant : ba.selectn(6, int(mute));
@@ -816,7 +888,7 @@ _leap(I, from, fromMute, key, mute) = environment {
     a = _way(I, _variant(I, fromMute), from);
     b = _way(I, _variant(I, mute), key);
     horn = I.kind == 2; slides = I.kind == 1; tuba = I.kind == 3; valved = I.kind == 0;
-    up = key > from; closed = horn & (mute == 5); wasClosed = horn & (fromMute == 5);
+    up = key > from; muted = (mute > 0) & (mute < 5); closed = horn & (mute == 5); wasClosed = horn & (fromMute == 5);
     // a tube that gets longer by a valve glides too, since the two lengths heard at once cancel. One that gets shorter would swell: it fades
     same = (a.harmonic == b.harmonic) & (closed == wasClosed) & (valved | (a.pressed == b.pressed) | (1 - up) | (horn & (b.harmonic > 2)));
     size = abs(key - from);
@@ -831,7 +903,36 @@ _leap(I, from, fromMute, key, mute) = environment {
     own = same & (1 - eased);                                // nothing but the tube changes
     get(j) = select2(valved & (a.harmonic == b.harmonic), _table(_leaps, 8*(14*set + which) + j), ba.selectn(8, j, 0, 0.2, 0.020, 0.020, 0.010, 0.040, 0.25, 0));
     travel = slides*abs(a.slide - b.slide);                  // m
-    glide = select2(eased, select2(slides, 0.030, 0.060 + 0.090*travel), get(2));      // s
+    // the slide moves and nothing else does: s before and after the middle of its way, which it crosses fast
+    alone = slides & (a.harmonic == b.harmonic) & (a.pressed == b.pressed) & (travel > 0);
+    out = 0.035*further; in = 0.055*further; further = 1 + 1.2*max(travel - 0.4, 0);
+    glide = select2(eased, select2(slides, 0.030, select2(alone, 0.060 + 0.090*travel, out + in)), get(2));      // s
+    // the note before is bent towards the next one: by the slide on its way to another harmonic, or by the lips of the other instruments
+    leads = select2(slides, key != from, (a.harmonic != b.harmonic) & (a.slide != b.slide));
+    part(share) = m*max(-0.15, min(0.15, share*(b.slide - a.slide))) with { m = 2*I.rate/_speed; };      // samples, of this way of the slide
+};
+// Share of its way that the slide has made, t s after the middle. It leaves `out` s before, and is there `in` s after
+_slidePath(out, in, t) = select2(t < 0, 1 - 0.5*rise(0 - 2.8*min(t/in, 1)), 0.5*rise(2.8*max(t/out, -1)))
+with { rise(x) = (1/(1 + exp(0 - x)) - edge)/(0.5 - edge); edge = 1/(1 + exp(2.8)); };
+// What a light tongue lets through of the breath, or a valve that moves, t s after the middle
+_lightTongue(share, in, out, t) = 1 - share*exp(0 - x*x) with { x = t/select2(t < 0, out, in); };
+
+// What the lips and the valves do around a slur, by kind of instrument, after slurs of real players. chance(n): how this slur differs from the usual one
+_bent(I, leap, chance) = environment {
+    of(valved, horn, tuba) = ba.selectn(4, I.kind, valved, valved, horn, tuba);
+    careful = I.kind >= 2;                                   // the low notes of a horn and of a tuba would stop
+    way = leap.b.key - leap.a.key;
+    // samples by which the tube gets longer: of the note before, at the end of the bend; of the new one, which starts flat
+    lean = longer(leap.a, 0 - max(0 - most, min(most, 100*way*select2(way < 0, of(0.20, 0.25, 0.20)*select2(leap.same, 1, 0.6), of(0.30, 0.12, 0.20))*exp(0.45*chance(0)))));
+    most = of(100, 45, 40);                                  // cents
+    flat = longer(leap.b, (of(12, 10, 8) + of(3, 2, 1)*min(abs(way), 7))*max(0, 1 + 0.45*chance(1)));
+    longer(note, cents) = note.whole*(2^(cents/1200) - 1);
+    // share of the breath that a valve stops as it moves, s before and after the middle
+    touch = max(0, min(0.75, select2(leap.same, of(0.12, 0.12, 0.04), of(0.60, 0.50, 0.65)) + 0.16*chance(2)))*select2(leap.muted, 1, 0.8)*firm;
+    firm = select2(careful, 1, max(0.2, min(1, min((min(leap.a.key, leap.b.key) - I.low_key)/12, (10 - abs(way))/7))));
+    into = of(0.009, 0.011, 0.020); after = of(0.012, 0.015, 0.028);
+    pace = exp(select2(careful, 0.25, 0.08)*chance(3));      // factor on the time of the glide
+    ease = min(select2(careful, 1.3, 1), exp(0.35*chance(2)));      // and on how much the breath yields
 };
 // [valves, slide, horn, tuba, horn with a mute][a step up, down; a leap up, down; the same from or to the second harmonic, near, then far; the same
 // harmonic; a horn that glides; a step down that glides; stopped, up, down; opened][8]: how much the lips buzz, how much the breath yields, s for the tube
@@ -843,11 +944,11 @@ _leaps = waveform{
     5,0.6,0.069,0.03,0.015,0.08,0.12,-0.06,  2.92,0.61,0.019,0.025,0.005,0.044,0.1,0.17,  3,0.5,0.036,0.05,0.009,0.044,0.07,0.27,  3,0.46,0.01,0.017,0.004,0.067,0.14,-0.38,  2.91,0.51,0.062,0.041,0.027,0.08,0.09,-0.28,  3,0.52,0.019,0.01,0.007,0.08,0.27,0.3,  0.67,0.17,0.03,0.01,0.009,0.04,0.16,0,  2.36,0.1,0.01,0.006,0.009,0.054,0.11,0.3,  1.2,0.6,0.06,0.02,0.005,0.04,0.25,-0.25,  0,0.34,0.073,0.041,0.004,0.054,0.25,0,  0,0.2,0.02,0.02,0.01,0.04,0.25,0,  0,0.2,0.02,0.02,0.01,0.04,0.25,0,  0,0.2,0.02,0.02,0.01,0.04,0.25,0,  0,0.2,0.02,0.02,0.01,0.04,0.25,0,
     1.5,0.6,0.045,0.02,0.02,0.08,0.2,-0.09,  2.92,0.6,0.045,0.02,0.02,0.08,0.11,0.32,  2.9,0.6,0.045,0.02,0.02,0.054,0.19,-0.46,  4.72,0.6,0.045,0.02,0.02,0.047,0.25,0.08,  1.85,0.6,0.045,0.02,0.02,0.068,0.23,0.13,  2.35,0.6,0.045,0.02,0.02,0.057,0.27,-0.49,  0.98,0.6,0.045,0.02,0.02,0.061,0.28,-0.09,  3.01,0.6,0.045,0.02,0.02,0.065,0.2,-0.36,  1.15,0.38,0.042,0.017,0.005,0.08,0.13,-0.33,  0,0.65,0.075,0.03,0.01,0.06,0.25,0,  2.2,0.6,0.03,0.012,0.02,0.026,0.27,0.34,  0,0.2,0.02,0.02,0.01,0.04,0.25,0,  0,0.2,0.02,0.02,0.01,0.04,0.25,0,  0,0.2,0.02,0.02,0.01,0.04,0.25,0};
 
-// The hands of a player who has one key at a time. Out: the value at the beginning and at the end of a gesture of 12 controls of `brass`, both tubes, then
-// the noises: 1 when valves move, how many; 1 when the slide moves, m, s
-_hands(I, equal, H, key, velocity, gate, articulation, mute, breath, vibrato, bend, hand, slow, quick, gust)
-    = machine : \(waited, wait, sounds, age, left, dies, still, moved, fades, glides, key, mute, style, slurred, from, fromMute, slot, routeA, routeB, legato, begins, moves, ever).(
-        gestures(sounds, age, left, dies, moved, fades, glides, key, mute, style, slurred, from, fromMute, slot, begins, moves, ever'), routeA, routeB,
+// The hands of a player who has one key at a time. Out: the value at the beginning and at the end of a gesture of 12 controls of `brass` and of the speed of a
+// slide that the wheel moves (1: 2 m/s), both tubes, then the noises: 1 when valves move, how many; 1 when the slide moves, m, s
+_hands(I, equal, life, H, key, velocity, gate, articulation, mute, breath, vibrato, bend, hand, slow, quick, gust)
+    = machine : \(waited, wait, sounds, age, left, dies, still, moved, fades, glides, key, mute, style, slurred, from, fromMute, slot, routeA, routeB, legato, begins, moves, leads, ever).(
+        gestures(sounds, age, left, dies, moved, fades, glides, key, mute, style, slurred, from, fromMute, slot, begins, moves, leads, ever'), routeA, routeB,
         noises(key, mute, slurred, from, fromMute, begins & ever'))
 with {
     rate = I.rate/H;                                         // gestures in a second
@@ -874,17 +975,21 @@ with {
     strength = hold(asks, 1 + 0.5*(2*velocity/127 - 1));
     dynamic(b) = 5*b - 1;
     asked = hold(asks, min(4, max(0, dynamic(breath)) + louder(articulation)));
+    // what is not the same from one slur to the next: bell-shaped, of variance 1
+    chance(n) = life*(no.multinoise(12) : par(k, 12, *(int(k/3) == n)) :> max(-2, min(2))) : hold(asks);
+    lead = 0.018;                                            // s, from the key to the new note under a slur,
+    leadHops = int(107*rate/6000);                           // and gestures: one less than that in VibeBrass, which cuts 107.99
 
     // --- the notes: is one waited for, for how long; does one sound, since when, how long after it was stopped, how long it takes to die; since when nothing
     // sounds; since when the tube changes, how long it fades, how long it glides; the key, the mute and the style of the note, whether it is slurred; the
-    // note before; which of the two tubes, and both; 1 if the note that is waited for is slurred, 1 when the note begins, 1 when it changes the tube, 1 once
-    // there was one
-    machine = step ~ si.bus(23);
-    step(waited_, wait_, sounds_, age_, left_, dies_, still_, moved_, fade_, glide_, key_, mute_, style_, slurred_, from_, fromMute_, slot_, routeA_, routeB_, legato_, begun_, moves_, ever_)
+    // note before; which of the two tubes, and both; 1 if the note that is waited for is slurred, 1 when the note begins, 1 when it changes the tube, 1 when a
+    // key is pressed towards which the note is bent, 1 once there was a note
+    machine = step ~ si.bus(24);
+    step(waited_, wait_, sounds_, age_, left_, dies_, still_, moved_, fade_, glide_, key_, mute_, style_, slurred_, from_, fromMute_, slot_, routeA_, routeB_, legato_, begun_, moves_, leads_, ever_)
         = waited & (1 - begins), wait, sounds, age, left, dies, select2(sounds, min(never, still_ + 1), 0),
           select2(moves, select2(jumps, min(never, moved_ + 1), never), 0), select2(moves, fade_, min(0.06, takes)), select2(moves, glide_, slurred*(leap.same | leap.gliding)*takes),
           here, hereMute, hereStyle, select2(begins, slurred_, slurred), select2(begins, from_, key_), select2(begins, fromMute_, mute_),
-          slot, tube(0), tube(1), legato, begins, moves, ever_ | begins
+          slot, tube(0), tube(1), legato, begins, moves, leads, ever_ | begins
     with {
         stopping = left_ > 0 - never/2;
         rings = sounds_ & (1 - (stopping & (left_ + 1 >= dies_*rate)));
@@ -894,7 +999,8 @@ with {
         cuts = asks & rings & (1 - slur) & (1 - early);
         legato = select2(asks, legato_, slur);
         waited = waited_ | asks;
-        wait = select2(asks, max(0, wait_ - 1), cuts*hops(0.015));
+        wait = select2(asks, max(0, wait_ - 1), select2(leads, cuts*hops(0.015), leadHops));
+        leads = slur & leap.leads;
         begins = waited & (wait == 0) & (moved_ + 1 >= fade_*rate);
         slurred = legato & rings;
         here = select2(begins, key_, nextKey); hereMute = select2(begins, mute_, nextMute); hereStyle = select2(begins, style_, nextStyle);
@@ -911,7 +1017,7 @@ with {
         leap = _leap(I, key_, mute_, nextKey, nextMute);
         jumps = begins & ((still_ > 0.060*rate) | (ever_ == 0));
         moves = begins & (1 - jumps) & ((leap.a.tube != leap.b.tube) | (key_ != nextKey));
-        takes = select2(slurred, 0.020, select2(leap.same, leap.get(2), leap.glide));      // s
+        takes = select2(slurred, 0.020, select2(leap.same, leap.get(2), leap.glide*select2(leap.slides | (1 - leap.leads), _bent(I, leap, chance).pace, 1)));      // s
         slot = select2(moves, slot_, 1 - slot_);
         moving = moves | ((1 - jumps) & (moved_ + 1 < max(fade_, glide_)*rate));
         tube(k) = select2(jumps | (moves & (slot == k)), select2(moving, was(slot), was(k)), leap.b.tube);
@@ -919,8 +1025,8 @@ with {
     };
 
     // --- what the breath, the lips and the tube do
-    gestures(sounds, age, left, dies, moved, fades, glides, key, mute, style, slurred, from, fromMute, slot, begins, moves, known)
-        = line(0, 0, sounds*pressed*(slurred*yields + (1 - slurred)*starts)*ends*flutter*10^(0.012*gust + wave/1000)),
+    gestures(sounds, age, left, dies, moved, fades, glides, key, mute, style, slurred, from, fromMute, slot, begins, moves, leads, known)
+        = line(0, 0, sounds*pressed*(slurred*yields + (1 - slurred)*starts)*touching*ends*flutter*10^(0.006*gust + wave/1000)),
           line(0, low, follow(low, \(b).(go(b, goal(1))))),
           line(0, narrow, follow(narrow, \(b).(go(b, goal(2))*(1 + (1 - slurred)*buzz*sin(2*ma.PI*ma.frac(since*pitch)))))),
           line(0, I.lip_mass, follow(I.lip_mass, \(b).(go(b, goal(3))))),
@@ -928,7 +1034,8 @@ with {
           line(0, 0, lasting(select2(slot, 1 - share, share))),
           line(0, 0, there(0)), line(0, 0, there(1)),
           line(begins, 0, sounds*slurred*buzz*_smooth(since/leap.get(4))),
-          held(lasting(pitch)), held(lasting(leap.get(7)))
+          held(lasting(pitch)), held(lasting(leap.get(7))),
+          line(0, 0, sounds*(1 - begins)*min(1.5, abs(turned(3) - turned(3)')*rate/4))
     with {
         note = _way(I, _variant(I, mute), key);
         usual = _way(I, 0, key);
@@ -939,26 +1046,45 @@ with {
         // vibrato, the slow changes that nobody plays, the bend
         turning = (_ + sounds*5.2/rate : ma.frac) ~ _;
         wave = 40*vibrato*sin(2*ma.PI*turning);              // cents
-        cents = 2*slow + quick + wave + 100*bend;
+        cents = (2*slow + quick)*select2(leap.slides, 1, 2.2) + wave;
         layer = dynamic(breath) + louder(style)*max(0, min(1, 1 + dynamic(breath)));
+        turned(j) = note.wheel(layer, bend, j);
+        // around a slur: the end of a note leans towards the next one, which starts a little flat, or before the slide is there. Samples that the tube gains
+        ahead = _leap(I, key, mute, nextKey, nextMute); coming = _bent(I, ahead, chance);
+        bent = _bent(I, leap, chance);
+        leaning = ((leads | _) & (1 - begins)) ~ _;
+        leaves = leads & (leaning' == 0);
+        lean = hold(leaves, select2(ahead.slides, coming.lean, ahead.part(0.22)));
+        leant = leaning*lean*pow(min(1, count/rate/lead), 1.5) with { count = select2(leaves, min(never, _ + 1), 1) ~ _; };
+        reached = slurred & leap.leads;
+        late = hold(begins, select2(reached, (1 - moves)*leant', select2(leap.slides, bent.flat, leap.part(-0.08))));
+        off = late*exp(0 - since/hold(begins, select2(reached & (1 - leap.slides), 0.014, 0.028))) + leant;
         // the hand in front of the bell, between two of its places
         place = (mute == 4)*max(0, min(1, hand))*max(0, I.places - 1);
-        goal(j) = aim(I.places > 0) with {
-            aim(0) = note.target(equal, layer, cents, j);
+        goal(j) = aim(I.places > 0) : drifting(j) with {
+            drifting = case { (1) => /(1 + off/note.whole); (4) => +(off); (n) => _; };      // the lips and the tube, around a slur
+            aim(0) = note.target(equal, layer - turned(2), cents + turned(0), turned(1), j);
             aim(1) = near(0)*(1 - place + k) + near(1)*(place - k)*(place > 0);
             k = int(min(place, max(0, I.places - 2)));
-            near(n) = _way(I, _variant(I, mute) + (mute == 4)*(k + n), key).target(equal, layer, cents, j);
+            near(n) = _way(I, _variant(I, mute) + (mute == 4)*(k + n), key).target(equal, layer - turned(2), cents + turned(0), turned(1), j);
         };
         // under a slur the lips go from one note to the next
         takes = select2(own, leap.get(3), select2(leap.slides, 0.020, leap.glide));
-        gone = select2(slurred, 1, _smooth(since/takes));
+        gone = select2(slurred, 1, select2(leap.alone, _smooth(since/takes), _slidePath(leap.out, leap.in, since - leap.out)));
         go(a, b) = exp((1 - gone)*log(max(a, 1e-9)) + gone*log(max(b, 1e-9)));
         help = max(0.2, min(1, note.rise/0.1));
         force = hold(begins, strength); loud = hold(begins, asked);
         buzz = select2(slurred, help*tongue(style)*force, (1 - leap.same)*help*leap.get(0)*(1 + leap.get(6)*(loud - 2)))
             *exp(0 - since/select2(slurred, 0.05, max(0.04, 6/select2(usual.speaks, note.natural, usual.natural))));
         starts = _smooth(since/attack(style))*(1 + (mute != 5)*(weight(style)*(1 - 0.1*loud) + help*push(style)*force*(1 - 0.15*loud)*exp(0 - since/0.05)));
-        yields = 1 - select2(own, leap.get(1), 0.2)*min(since/0.005, 1)*exp(0 - max(since - 0.005, 0)/select2(own, leap.get(5), 0.040));
+        yields = (1 - yielding*min(since/0.005, 1)*exp(0 - max(since - 0.005, 0)/select2(own, leap.get(5), 0.040)))
+            *select2(leap.alone, 1, _lightTongue(0.45, 0.016, 0.026, since - leap.out + 0.018));
+        yielding = hold(begins, select2(own, select2(leap.slides, min(0.8, leap.get(1)*bent.ease), leap.get(1)), 0.2*(1 - leap.alone)));
+        // a valve that moves, for the note before and for the new one
+        touching = _lightTongue(hold(touches, coming.touch), coming.into, coming.after, touched/rate);
+        touches = leaves & (1 - ahead.slides) & (touched' > hops(0.040));
+        touched = (select2(first, _, never) <: select2(begins & (1 - slurred), select2(leaves & (1 - ahead.slides) & (_ > hops(0.040)), min(never, _ + 1), middle), never)) ~ _
+        with { middle = 1 - leadHops - hops(max(0.5*ahead.glide*coming.pace - 0.018, 0)); };
         flutter = select2(style == 5, 1, (1 + 0.35*s)*(1 - s*pow(max(0, 0.5 - 0.5*cos(2*ma.PI*25*(age + 2)/rate)), 1.5))) with { s = 0.85*_smooth(since/0.08); };
         ends = 1 - _smooth((left + 1)/rate/dies);
 
@@ -981,7 +1107,9 @@ with {
                 a = select2(first, a_, rest); b = select2(first, b_, rest);
                 old = select2(moves, old_, select2(slot, b, a));
                 slips = changes & (glides > 0);              // the lips hold the harmonic: two lengths at once would stop it
-                y = _smooth((moved + 1)/rate/max(1e-6, glides));
+                went = (moved + 1)/rate;
+                y = select2(out > 0, _smooth(went/max(1e-6, glides)), _slidePath(max(1e-6, out), hold(moves, leap.in), went - out));
+                out = hold(moves, slurred*leap.alone*leap.out);
                 now = select2(slips, goal(4), exp((1 - y)*log(max(1, old)) + y*log(max(1, goal(4)))));
                 to(k, before) = select2(sounds & ((slot == k) | slips), before, now);
             };
@@ -1030,7 +1158,7 @@ with {
 //------------------------------------------------------------
 declare brass_ui author "Grame, after VibeBrass by Pemace Electro";
 declare brass_ui license "GPL-3.0-only";
-brass_ui(I) = _ui_player(I) : *(loudness*_ui_volume) : softEnd;
+brass_ui(I) = _ui_player(I) : *(balance(I, 0)*loudness*_ui_volume) : softEnd;
 
 //----------------`(vb.)stage_ui`--------------------------------
 // The same player in a hall, heard by two microphones: `brass_ui`, then `soloist`, with the choice of the hall and of the
@@ -1057,7 +1185,7 @@ brass_ui(I) = _ui_player(I) : *(loudness*_ui_volume) : softEnd;
 declare stage_ui author "Grame, after VibeBrass by Pemace Electro";
 declare stage_ui license "GPL-3.0-only";
 stage_ui(I) = _ui_player(I) <: _, behindBell(I.radius : ba.selectn(6, _ui_known(I))) : soloist(hall, x, y - 1.5, bell(1.45, 1.4, 0.9, 1.4), sin(turn)*cos(tilt), cos(turn)*cos(tilt), sin(tilt))
-    : par(s, 2, *(loudness*_ui_volume) : softEnd)
+    : par(s, 2, *(balance(I, 1)*loudness*_ui_volume) : softEnd)
 with {
     hall = room[
         hall = nentry("h:[2]hall/[0]hall[style:menu{'small room':0;'chamber hall':1;'concert hall':2;'church':3}]", 1, 0, 3, 1) : int;
@@ -1086,7 +1214,7 @@ _ui_velocity = hslider("h:[0]note/[1]velocity", 80, 1, 127, 1);
 _ui_gate = button("h:[0]note/[2]gate");
 _ui_mute = nentry("h:[0]note/[4]mute[style:menu{'open':0;'straight':1;'cup':2;'harmon':3;'plunger':4;'stopped':5}]", 0, 0, 5, 1) : int;
 _ui_breath = hslider("h:[1]player/[0]breath[midi:ctrl 11]", 0.6, 0, 1, 0.001) : _softly(0.012);
-_ui_bend = hslider("h:[1]player/[2]bend[unit:semitones][midi:pitchwheel]", 0, -2, 2, 0.001) : _softly(0.005);
+_ui_bend = hslider("h:[1]player/[2]bend[unit:semitones][midi:pitchwheel]", 0, -2, 2, 0.001) : _softly(0.03);
 _ui_hand = hslider("h:[1]player/[3]plunger[midi:ctrl 4]", 0, 0, 1, 0.001) : _softly(0.03);
 _ui_volume = hslider("h:[1]player/[5]volume[unit:dB]", 0, -60, 12, 0.1) : ba.db2linear : _softly(0.02);
 

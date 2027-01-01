@@ -1,7 +1,7 @@
 #define PLUG_NAME "FaustVibeBrass"
 #define PLUG_MFR "Grame"
-#define PLUG_VERSION_HEX 0x00000501
-#define PLUG_VERSION_STR "0.5.1"
+#define PLUG_VERSION_HEX 0x00000600
+#define PLUG_VERSION_STR "0.6.0"
 #define PLUG_UNIQUE_ID 'FVbB'
 #define PLUG_MFR_ID 'Grme'
 #define PLUG_URL_STR "https://github.com/sletz/faust-vibebrass"

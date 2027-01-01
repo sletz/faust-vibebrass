@@ -29,6 +29,7 @@ lip_quality = 12;  //
 breath_noise = 0.02;  // 
 valve_noise = 48;  // dB at 1 m
 slide_noise = 0;  // dB at 1 m
+slide_length = 0;  // m of tube, from the first position to the last one
 loudest = 104;  // dB at 1 m, ff
 unaided = 0.7;  // share of the rise of a note that is left once the tongue helps
 radius = (0.0615, 0.0615, 0.0615, 0.0088, 0.0615, 0.0615);  // m, of what the sound comes out of, for each mute

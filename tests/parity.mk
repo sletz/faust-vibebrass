@@ -72,6 +72,16 @@ build/original_%: build/%.cpp $(UPOBJ)
 build/port_%: build/%.cpp $(ENGINE_OBJ)
 	$(CXX) $(OPT) $(INCLUDES) -I$(UP)/tools -w $^ -o $@
 
+# Its hall, whose reverberation has turned for as long as that of the port: see tests/ready.h
+build/ready/Placement.cpp: $(UP)/engine/Placement.cpp
+	@mkdir -p build/ready
+	sed 's/^  out->life = .*/&\n  ready(*out->room, sources_);/' $< > $@
+	grep -q 'ready(' $@
+build/ready/Placement.o: build/ready/Placement.cpp tests/ready.h
+	$(CXX) $(OPT) $(UPINC) -Itests -include ready.h -w -c $< -o $@
+build/original_play_band: build/play_band.cpp $(filter-out build/up/Placement.o,$(UPOBJ)) build/ready/Placement.o
+	$(CXX) $(OPT) $(UPINC) -I$(UP)/tools -w $^ -o $@
+
 # The kernel alone, on both engines
 build/kernel_%.dsp: tests/kernel.dsp.in
 	@mkdir -p build

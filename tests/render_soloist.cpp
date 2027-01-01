@@ -23,7 +23,7 @@ int main(int count, char** a) {
   program.buildUserInterface(&z);
   const int hall = std::atoi(a[3]) - 1, kind = std::atoi(a[7]);
   const double yaw = kBells[kind][0] * M_PI / 180, tilt = kBells[kind][1] * M_PI / 180;
-  *z.find("hall") = hall, *z.find("array") = std::atoi(a[4]), *z.find("back") = std::atof(a[5]), *z.find("height") = std::atof(a[6]);
+  *z.find("hall") = hall, *z.find("array") = std::atoi(a[4]), *z.find("back") = std::atof(a[5]), *z.find("height") = std::atof(a[6]), *z.find("kind") = kind;
   *z.find("x") = kPlaces[hall][0], *z.find("y") = kPlaces[hall][1] - 1.5, *z.find("z") = kBells[kind][2];
   *z.find("sideways") = std::sin(yaw) * std::cos(tilt), *z.find("onward") = std::cos(yaw) * std::cos(tilt), *z.find("upward") = std::sin(tilt);
   static double left[512], right[512];

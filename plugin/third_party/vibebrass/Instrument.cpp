@@ -148,23 +148,23 @@ double Instrument::frequency(int row, double equal) const {
   return equal == 0.0 ? w.natural : w.natural * std::pow(w.equal / w.natural, equal);
 }
 
-Instrument::Target Instrument::plain(const Way& w, double layer, double cents, bool bends, double bend, double tube, double equal) const {
+Instrument::Target Instrument::plain(const Way& w, double layer, double cents, bool bends, double bend, double tube, double equal, double beyond) const {
   const double loud = within(layer, 0, kLayers - 1), pressure = std::exp(between(w.logPressure, loud)) * within(1 + layer, 0, 1);      // below pp, down to nothing
   const double natural = w.natural, f = (equal == 0.0 ? natural : natural * std::pow(w.equal / natural, equal)) * std::exp2(cents / 1200);
   // The way of the sound is that of the calibrated note, shorter by the change of pitch.
   const double shorter = between(w.trim, loud) + 1200 * std::log2(f / natural);
   const double tubeDelay = delay_[static_cast<std::size_t>(w.route)] + 2 * w.beyond * kEngineRate / kSoundSpeed + w.harmonic * kEngineRate / natural * (std::exp2(-shorter / 1200) - 1);
-  const auto s = lips.at(bends ? f * std::exp2(bend / 12) : f, std::max(pressure, 200.0), loud, w.lift);
+  const auto s = lips.at(f * std::exp2((bends ? bend / 12 : 0.0) + beyond / 1200), std::max(pressure, 200.0), loud, w.lift);
   return {pressure, s.frequency, s.opening, s.mass, bends ? within(tubeDelay + tube, kShortest, kLongest) : tubeDelay};
 }
 
-Instrument::Target Instrument::target(int row, double layer, double cents, double place, bool bends, double bend, double tube, double equal) const {
+Instrument::Target Instrument::target(int row, double layer, double cents, double place, bool bends, double bend, double tube, double equal, double beyond) const {
   const Way& w = ways_[static_cast<std::size_t>(row)];
-  if (place <= 0.0 || openings_ < 2) return plain(w, layer, cents, bends, bend, tube, equal);
+  if (place <= 0.0 || openings_ < 2) return plain(w, layer, cents, bends, bend, tube, equal, beyond);
   const int k = std::min(static_cast<int>(place), static_cast<int>(openings_) - 2);
   const double x = place - k;
-  const Target a = plain(ways_[static_cast<std::size_t>(row + k * mutable_)], layer, cents, bends, bend, tube, equal);
-  const Target b = plain(ways_[static_cast<std::size_t>(row + (k + 1) * mutable_)], layer, cents, bends, bend, tube, equal);
+  const Target a = plain(ways_[static_cast<std::size_t>(row + k * mutable_)], layer, cents, bends, bend, tube, equal, beyond);
+  const Target b = plain(ways_[static_cast<std::size_t>(row + (k + 1) * mutable_)], layer, cents, bends, bend, tube, equal, beyond);
   const auto mix = [x](double p, double q) { return (1 - x) * p + x * q; };
   return {mix(a.pressure, b.pressure), mix(a.frequency, b.frequency), mix(a.opening, b.opening), mix(a.mass, b.mass), mix(a.delay, b.delay)};
 }

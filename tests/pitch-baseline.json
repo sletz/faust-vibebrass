@@ -1,8 +1,11 @@
 {
  "comment": "Accepted deviations of `python -m faustcheck pitch`, each with its reason.",
  "accepted": {
+  "bass_trombone": {
+   "start:52~55": "VibeBrass does the same (tests/compare_players.py, slur of a third): the lips of this slurred G3 pass 37 cents above it at 85 ms, and are on it at 95 ms"
+  },
   "tuba": {
-   "start:45~48": "VibeBrass does the same (tests/compare_players.py, slur of a third): the lips of this slurred C3 pass 14 cents above it at 80 ms, then settle"
+   "start:45~48": "VibeBrass does the same (tests/compare_players.py, slur of a third): the lips bring this slurred C3 from below, some 50 cents under it until 90 ms, on it at 95 ms"
   }
  }
 }

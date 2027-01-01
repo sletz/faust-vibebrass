@@ -12,7 +12,7 @@ namespace vibebrass {
 namespace {
 
 constexpr double kFull = 0.2;                          // rms of a note of 104 dB at 1 m, of full scale: its peaks are four to five times higher, and bend a little
-constexpr double kLoudest = 104.0;                     // the same for all the instruments: their balance is that of the real ones
+constexpr double kLoudest = 104.0;                     // the same for all the instruments, which Placement balances
 constexpr double kKnee = 0.7;                          // of full scale: above it the output bends instead of being cut
 
 void bendPeaks(double* x, int frames) {

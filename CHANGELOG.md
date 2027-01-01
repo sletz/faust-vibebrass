@@ -1,5 +1,18 @@
 # Changes
 
+## 0.6.0
+
+What VibeBrass 0.1.1 to 0.1.3 changed in the sound, in the plugin, on the page and in the programs that play alone:
+
+- **Slurs are those of players, no longer of a synthesizer.** The lips bend the end of a note towards the next one, which starts a little flat; a valve that moves lets less
+  sound through. A slide leaves before the new note, crosses the middle of its way fast, and a light tongue hides it. No two slurs are alike. The new note of a slur comes 18 ms after its
+  key.
+- **The pitch wheel** moves the slide of a trombone, which rustles and stops where it ends. On the other instruments the lips bend the note, which gets softer.
+- **The instruments are equally loud** at the same dynamics, in a hall and without one: a horn is 3 dB louder than before in a hall, a trombone 1.8 dB softer.
+- The small changes of loudness that nobody plays are half as large; the pitch of a trombone wavers a little more.
+- In the library: `balance` and `slideRustle`; the numbers of an instrument have `slide_length`.
+- `make parity` also compares the wheel, its noise, and keys pressed before a slur has begun. The reverberation of the two bands now turns in step.
+
 ## 0.5.1
 
 - The bells take the tubes of a new fingering at once: the delay of one sample that an error of faust-rs asked for is gone. A fingering

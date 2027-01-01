@@ -88,10 +88,10 @@
   <text x="144.0" y="531.5" class="t" text-anchor="middle">brightness, behindBell</text>
   <text x="144.0" y="549.5" class="d" text-anchor="middle">filters of the sound</text>
   <rect x="274" y="508" width="460" height="54" rx="7" class="box"/>
-  <text x="504.0" y="531.5" class="t" text-anchor="middle">valveKnock, valveKnockOf, slideNoise, breath</text>
+  <text x="504.0" y="531.5" class="t" text-anchor="middle">valveKnock(Of), slideNoise, slideRustle, breath</text>
   <text x="504.0" y="549.5" class="d" text-anchor="middle">noises, for player and for a host</text>
   <rect x="754" y="508" width="220" height="54" rx="7" class="box"/>
-  <text x="864.0" y="531.5" class="t" text-anchor="middle">loudness, softEnd</text>
+  <text x="864.0" y="531.5" class="t" text-anchor="middle">loudness, balance, softEnd</text>
   <text x="864.0" y="549.5" class="d" text-anchor="middle">from Pa to a signal</text>
   <text x="34" y="630" class="bt" text-anchor="start">Data</text>
   <rect x="120" y="616" width="530" height="54" rx="7" class="box"/>

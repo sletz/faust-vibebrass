@@ -1,5 +1,9 @@
 // `player` of vibebrass.lib as the performer of VibeBrass plays in tests/compare_players.py: nothing at random. Out: Pa at 1 m
 vb = library("vibebrass.lib");
+ba = library("basics.lib");
+// the wheel takes 30 ms, and moves at each gesture of the hands, 16 samples
+wheel(x) = (\(at, out).(select2(moves, at, select2(abs(next(at) - x) > 1e-4, x, next(at))), select2(moves, out, next(at)))) ~ (_, _) : !, _
+with { moves = ba.time % 16 == 0; next(at) = at + (x - at)*(1 - exp(-1/180)); };
 hands = vb.player[equal = 0.5; life = 0; noise = 0;];
 process = hands.play(library("INSTRUMENT.lib"), nentry("key", 60, 0, 127, 1), nentry("velocity", 80, 1, 127, 1), nentry("gate", 0, 0, 1, 1), nentry("articulation", 0, 0, 5, 1),
-    nentry("mute", 0, 0, 5, 1), nentry("breath", 0.6, 0, 1, 0.001), nentry("vibrato", 0, 0, 1, 0.001), nentry("bend", 0, -2, 2, 0.001), nentry("hand", 0, 0, 1, 0.001));
+    nentry("mute", 0, 0, 5, 1), nentry("breath", 0.6, 0, 1, 0.001), nentry("vibrato", 0, 0, 1, 0.001), wheel(nentry("bend", 0, -2, 2, 0.001)), nentry("hand", 0, 0, 1, 0.001));

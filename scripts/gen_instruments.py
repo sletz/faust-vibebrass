@@ -113,6 +113,7 @@ def library(name, x):
     one("breath_noise", x["play/breath_noise"], "")
     one("valve_noise", x["play/valve_noise_db"], "dB at 1 m")
     one("slide_noise", x["play/slide_noise_db"], "dB at 1 m")
+    one("slide_length", x["play/slide_length"], "m of tube, from the first position to the last one")
     one("loudest", x["play/loudest_db"], "dB at 1 m, ff")
     one("unaided", x["play/unaided"], "share of the rise of a note that is left once the tongue helps")
     one("radius", "(" + ", ".join(number(v) for v in [*x["play/radius"], x["play/radius"][0]]) + ")", "m, of what the sound comes out of, for each mute")

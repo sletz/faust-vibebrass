@@ -7,7 +7,7 @@ A chorale with crescendos, slurs, mutes, key switches, a unison and human differ
 96 kHz, the two sounds are compared sample by sample. In a hall, what is behind the bells goes through a filter that is not the same on both sides (a
 FIR filter there, two biquads here): the levels are compared, by octave. VibeBrass computes its hall at the rate of the host, with other echoes at
 each rate, and an octave of the small room can differ by 2 dB from one rate to another. The port always computes it at 96 kHz: whatever the rate, it is
-compared with VibeBrass at 96 kHz.
+compared with VibeBrass at 96 kHz. The lines of the reverberation turn slowly: those of the original have turned as long as those of the port (tests/ready.h).
 ORIGINAL and PORT: build/original_play_band and build/port_play_band.
 """
 import subprocess

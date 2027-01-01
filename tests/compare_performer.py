@@ -3,8 +3,8 @@
 
     compare_performer.py ORIGINAL PORT VIBEBRASS [INSTRUMENT ...]
 
-Every articulation, every mute, slurs, falls, bends, vibrato, the hand of a plunger, the brightness and the noises of the valves, without the noise of the
-breath, which is random. Then this noise, whose level is compared. ORIGINAL and PORT: build/original_play_performer and build/port_play_performer.
+Every articulation, every mute, slurs, falls, bends, vibrato, the hand of a plunger, the brightness and the noises of the valves, without the noises of the
+breath and of the slide, which are random. Then these noises, whose level is compared. ORIGINAL and PORT: build/original_play_performer and build/port_play_performer.
 """
 import subprocess
 import sys
@@ -33,13 +33,17 @@ def scores(name):
     yield "slurs", sorted(slurs) + [(17500, "end")]
     yield "expression", [(0, "control breath 0.2"), (10, f"on {m} 80"), (600, "control breath 0.95"), (2500, "control vibrato 0.8"), (4000, "control brightness 1"), (5500, "control brightness 0"),
                          (6500, "bend 1.5"), (7500, "bend 0"), (8500, "control rate 0.9"), (10000, f"off {m}"), (12000, "end")]
+    # a key and another one before the slur has begun, then the first note again
+    yield "second thoughts", [(10, f"on {m} 90"), (3000, f"on {m + 2} 90"), (3060, f"on {m + 5} 90"), (3090, f"off {m + 5}"), (3100, f"off {m + 2}"), (6000, f"on {m + 7} 90"), (6050, f"off {m + 7}"),
+                              (9000, f"off {m}"), (10500, "end")]
+    yield "wheel", [(0, "bend 0.7"), (10, f"on {m} 64"), (3000, "bend 2"), (6000, "bend -2"), (9000, f"on {m + 4} 64"), (10500, "bend 0.5"), (12000, f"off {m + 4}"), (12010, f"off {m}"), (13500, "end")]
     yield "panic", [(10, f"on {m} 80"), (2000, "panic"), (12500, f"on {m + 1} 80"), (14500, f"off {m + 1}"), (15500, "end")]
 
 
-def play(program, instrument, score, breath=0, moves=0):
+def play(program, instrument, score, breath=0, moves=0, chunk=32):
     with tempfile.TemporaryDirectory() as d:
         Path(d, "m.txt").write_text("".join(f"{t} {w}\n" for t, w in score))
-        subprocess.run([program, instrument, f"{d}/m.txt", f"{d}/o.f64", "0.5", "32", str(breath), str(moves)], check=True, stdout=subprocess.DEVNULL)
+        subprocess.run([program, instrument, f"{d}/m.txt", f"{d}/o.f64", "0.5", str(chunk), str(breath), str(moves)], check=True, stdout=subprocess.DEVNULL)
         return np.fromfile(f"{d}/o.f64")
 
 
@@ -80,6 +84,15 @@ def main():
         wrong = abs(a - b) > 1
         bad += wrong
         print(f"{'BAD ' if wrong else ''}{name:15} noise of the breath between the harmonics: {b:.1f} dB, original {a:.1f}, without it {still:.0f}")
+    for name in names:                         # the noise of a slide that the wheel moves: what is left once the same notes without it are taken away
+        if "trombone" not in name:
+            continue
+        score = [(10, f"on {MIDDLE[name]} 80"), *((3000 + 1200 * k, f"bend {-2 if k % 2 else 0}") for k in range(20)), (28000, "end")]
+        loud = [20 * np.log10(np.std(play(p, f, score, 0, 1) - play(p, f, score, 0, 0)) / 2e-5) for p, f in
+                ((original, f"{theirs}/instruments/{THEIRS[name]}.vbinst"), (port, f"instruments/{name}.vbinst"))]
+        wrong = not abs(loud[0] - loud[1]) < 1
+        bad += wrong
+        print(f"{'BAD ' if wrong else ''}{name:15} noise of the slide that the wheel moves: {loud[1]:.1f} dB at 1 m, original {loud[0]:.1f}")
     sys.exit(bool(bad))
 
 

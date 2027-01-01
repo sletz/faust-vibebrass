@@ -80,6 +80,7 @@ public:
   int route(int row) const { return ways_[static_cast<std::size_t>(row)].route; }
   bool stopped(int route) const { return kind == Kind::Horn && route >= 2 * side_ && route < 3 * side_; }
   unsigned pressed(int route) const { return pressed_[static_cast<std::size_t>(route) % pressed_.size()]; }
+  double slideLength() const { return slideLength_; }  // m of tube
   double slide(int row) const { return ways_[static_cast<std::size_t>(row)].slide; }
   /// equal: from the natural pitch of the instrument, 0, to equal temperament, 1.
   double frequency(int row, double equal = 0.0) const;
@@ -87,11 +88,11 @@ public:
   const Curve& curve(int row, Bending x) const { return curves_[static_cast<std::size_t>(ways_[static_cast<std::size_t>(row)].bare)][static_cast<std::size_t>(x)]; }
 
   /// Values of the kernel for a way of playing, port of `Player._targets`. place: of the plunger, from 0 to 4. bends: whether the curve moves
-  /// the note in this block; bend: semitones; tube: samples.
+  /// the note in this block; bend: semitones; tube: samples. beyond: cents by which the lips are off the tube.
   struct Target {
     double pressure, frequency, opening, mass, delay;
   };
-  Target target(int row, double layer, double cents, double place, bool bends, double bend, double tube, double equal) const;
+  Target target(int row, double layer, double cents, double place, bool bends, double bend, double tube, double equal, double beyond = 0.0) const;
   int places() const { return static_cast<int>(openings_); }       // of the plunger
 
 private:
@@ -101,7 +102,7 @@ private:
     double logPressure[kLayers], trim[kLayers];
     bool speaks;
   };
-  Target plain(const Way& way, double layer, double cents, bool bends, double bend, double tube, double equal) const;
+  Target plain(const Way& way, double layer, double cents, bool bends, double bend, double tube, double equal, double beyond = 0.0) const;
   void prepareCurves();
   struct Out;
   Out wayOut(int row, const std::vector<double>& bend) const;

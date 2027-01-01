@@ -56,12 +56,15 @@ public:
   void knock(double level, const double (&detuned)[3], const double (&gained)[3]);
   /// The slide moves for these seconds.
   void slide(double level, double seconds);
+  /// The wheel moves the slide: rms of its noise at the start and at the end of the next block, Pa. Only for this block.
+  void breeze(double from, double to) { breeze_[0] = from, breeze_[1] = to; }
 
 private:
   struct Handles;
   std::unique_ptr<::dsp> program_;
   std::unique_ptr<Handles> zones_;
-  Buffer in_, lost_;                                   // [row][sample]
+  Buffer in_, lost_;                                   // [row][sample]: those of the controls, then the noise of the wheel
+  double breeze_[2] = {};
   int knocks_ = 0, slides_ = 0;
 };
 

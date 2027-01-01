@@ -1,15 +1,16 @@
 declare license "GPL-3.0-only";
 // What a host sets. The player of a brass instrument has its hands in the host, which gives at each sample the fourteen controls of `brass`
-// as audio inputs, and the rest with widgets.
+// as audio inputs, then the noise of a slide that the wheel moves (rms, Pa), and the rest with widgets.
 //
 // A compiler takes an audio input for a number from -1 to 1, and sizes the delay lines by it: the lengths of the tube come in units of 4096
 // samples, the places of the plunger in units of 8.
 si = library("signals.lib");
 vb = library("vibebrass.lib");
 
-musician(I) = si.bus(5), par(i, 2, *(4096)), si.bus(2), par(i, 2, *(8)), si.bus(3) : \(mouth, frequency, opening, mass, quality, delayA, delayB, fade, breath, placeA, placeB, buzz, buzzFrequency, buzzLead).(
-        vb.brass(I, tube(0), tube(1), mouth, frequency, opening, mass, quality, delayA, delayB, fade, breath, placeA, placeB, buzz, buzzFrequency, buzzLead, vb.breath(seed)))
-    : vb.brightness(tone) : +(knock) : +(slide) <: _, vb.behindBell(radius)
+musician(I) = si.bus(5), par(i, 2, *(4096)), si.bus(2), par(i, 2, *(8)), si.bus(4) : \(mouth, frequency, opening, mass, quality, delayA, delayB, fade, breath, placeA, placeB, buzz, buzzFrequency, buzzLead, breeze).(
+        vb.brass(I, tube(0), tube(1), mouth, frequency, opening, mass, quality, delayA, delayB, fade, breath, placeA, placeB, buzz, buzzFrequency, buzzLead, vb.breath(seed))
+        : vb.brightness(tone) : +(knock) : +(slide) : +(vb.slideRustle(late(breeze), metal)))
+    <: _, vb.behindBell(radius)
 with {
     tube(k) = nentry("tube %k", 0, 0, 1000, 1) : int;
     seed = nentry("seed", 1, 0, 1000, 1) : int;
@@ -18,7 +19,8 @@ with {
     knock = vb.valveKnockOf(nentry("h:knock/level", 0, 0, 100, 0.0001), detuned, gained, changes(nentry("h:knock/count", 0, 0, 1000000, 1)));
     detuned(m) = nentry("h:knock/detuned %m", 1, 0.9, 1.1, 0.0001);
     gained(m) = nentry("h:knock/gain %m", 1, 0, 2, 0.0001);
-    slide = vb.slideNoise(nentry("h:slide/level", 0, 0, 100, 0.0001), nentry("h:slide/seconds", 0.1, 0, 10, 0.0001), changes(nentry("h:slide/count", 0, 0, 1000000, 1)), vb.breath(seed + 100));
+    slide = vb.slideNoise(nentry("h:slide/level", 0, 0, 100, 0.0001), nentry("h:slide/seconds", 0.1, 0, 10, 0.0001), changes(nentry("h:slide/count", 0, 0, 1000000, 1)), metal);
+    metal = vb.breath(seed + 100);
     changes(x) = x != x' : late;
     late = @(3);                                             // as the sound of the bell is: see `bells`
     ba = library("basics.lib");

@@ -12,7 +12,7 @@ namespace {
 // See python/vibebrass/performance/ensemble.py: standard deviations, with `human` at 1.
 constexpr double kTuning = 1.5, kTuningSpread = 4.0;               // cents: of each; half of the distance between the ends of a unison
 constexpr double kHabit = 0.006, kTiming = 0.016, kLatest = 0.040, kGapShare = 0.2;      // s: of each player, of each note, the most; share of the time between notes
-constexpr double kLoudness = 0.12, kBrightness = 0.10, kVibratoRate = 0.04, kVibratoDepth = 0.12;
+constexpr double kLoudness = 0.06, kBrightness = 0.10, kVibratoRate = 0.04, kVibratoDepth = 0.12;
 constexpr double kBeat = 0.050;                        // s: keys that are closer are played together
 constexpr double kForget = 2.0;                        // s without a note, after which the octave is chosen again
 }  // namespace

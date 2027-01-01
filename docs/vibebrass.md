@@ -89,8 +89,10 @@ What an instrument is made of, and what turns its pressure into an audio signal.
 * `valveKnock`
 * `valveKnockOf`
 * `slideNoise`
+* `slideRustle`
 * `breath`
 * `loudness`
+* `balance`
 * `softEnd`
 
 
@@ -379,6 +381,30 @@ slideNoise_test = vb.slideNoise(0.02, 0.08, ba.pulse(9600), vb.breath(2));
 
 ---
 
+### `(vb.)slideRustle`
+
+The same rustle, as loud as one wants at each sample: for a slide that a pitch wheel moves, whose speed is not known in advance.
+
+#### Usage
+
+```faust
+slideRustle(level, noise) : _
+```
+
+Where:
+
+* `level`: rms, Pa. It follows the speed of the slide: `_pascals(I.slide_noise)` at 2 m/s
+* `noise`: a white noise from -1 to 1, as that of `breath`. With the one of `slideNoise`, both share their filter
+
+#### Test
+
+```faust
+vb = library("vibebrass.lib");
+slideRustle_test = vb.slideRustle(0.02, vb.breath(2));
+```
+
+---
+
 ### `(vb.)breath`
 
 A white noise from -1 to 1, for the air of `lips`: another one for each seed, so that two players do not breathe together.
@@ -417,6 +443,32 @@ loudness : _
 ```faust
 vb = library("vibebrass.lib");
 loudness_test = vb.loudness;
+```
+
+---
+
+### `(vb.)balance`
+
+Gain that makes an instrument as loud as the others at the same dynamics, for a band: in a hall, where most of the sound of a horn goes backwards and a
+trombone points at the listeners, or without one.
+
+#### Usage
+
+```faust
+balance(I, hall) : _
+```
+
+Where:
+
+* `I`: the numbers of the instrument, a library of `dsp/`
+* `hall`: 1 in a hall, 0 without one; a constant
+
+#### Test
+
+```faust
+vb = library("vibebrass.lib");
+horn = library("horn.lib");
+balance_test = vb.balance(horn, 1);
 ```
 
 ---
@@ -498,7 +550,8 @@ A player who has one key at a time: what it needs to play the instrument from a 
 at 1 m, in Pa, with the noises of the breath, of the valves and of the slide. faust-rs only.
 
 A key pressed while another one is held is slurred: the lips go to the new note without the tongue, the valves cross and the slide glides, in the time
-that the interval asks for. The way to play a key (which harmonic, which valves, how open the lips are) is read in `I.ways`. An articulation is one of:
+that the interval asks for. The note before is bent towards the new one for 18 ms, which is then heard; a valve that moves, or a light tongue on a slide,
+lets less sound through. No two slurs are alike. The way to play a key (which harmonic, which valves, how open the lips are) is read in `I.ways`. An articulation is one of:
 
 | | | |
 | --- | --- | --- |
@@ -522,7 +575,7 @@ Where:
 
 * `I`: the numbers of the instrument, a library of `dsp/`
 * `equal`: 0 for the pitch that the instrument has by itself, 1 for equal temperament; 0.5 by default
-* `life`: of the slow changes of the breath and of the lips that nobody plays: 1 by default, 0 for none
+* `life`: of the slow changes of the breath and of the lips that nobody plays, and of what makes a slur differ from the last one: 1 by default, 0 for none
 * `noise`: of the breath, of the valves and of the slide: 1 by default
 * `key`: MIDI key. A key that the instrument does not have is not played
 * `velocity`: 1 to 127, for the attack only: the level is that of `breath`
@@ -531,7 +584,7 @@ Where:
 * `mute`: 0 open, 1 straight, 2 cup, 3 harmon, 4 plunger, 5 stopped, taken when a note begins. A key is not played with a mute that the instrument does not have: see `I.variant`
 * `breath`: 0 to 1, from pp to ff, at any time
 * `vibrato`: 0 to 1
-* `bend`: semitones
+* `bend`: semitones, two at most. A trombone moves its slide, as far as it goes; otherwise the lips bend the note, which is softer
 * `hand`: 0 to 1: how far the plunger is open
 
 #### Example

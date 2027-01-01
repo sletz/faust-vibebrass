@@ -24,7 +24,7 @@ FaustBrass::FaustBrass(const std::string& instrument, int seed) : program_(makeB
     z.gained[m] = z.find("knock/gain " + std::to_string(m));
   }
   *z.find("seed") = seed;
-  in_.assign(static_cast<std::size_t>(kRows * kLargest * kHop), 0.0);
+  in_.assign(static_cast<std::size_t>((kRows + 1) * kLargest * kHop), 0.0);
   lost_.assign(static_cast<std::size_t>(kLargest * kHop), 0.0);
 }
 FaustBrass::~FaustBrass() = default;
@@ -53,9 +53,12 @@ void FaustBrass::slide(double level, double seconds) {
 
 void FaustBrass::process(double* ahead, double* behind, const Controls& controls, const int (&route)[2], int hops) {
   *zones_->tube[0] = route[0], *zones_->tube[1] = route[1];
-  double* in[kRows];
+  double* in[kRows + 1];
+  for (int j = 0; j <= kRows; ++j) in[j] = in_.data() + j * kLargest * kHop;
+  const int size = hops * kHop;
+  for (int i = 0; i < size; ++i) in[kRows][i] = breeze_[0] + (breeze_[1] - breeze_[0]) * (i + 1) / size;
+  breeze_[0] = breeze_[1] = 0.0;
   for (int j = 0; j < kRows; ++j) {
-    in[j] = in_.data() + j * kLargest * kHop;
     const double unit = j == kDelayA || j == kDelayB ? 1 / 4096.0 : j == kPlaceA || j == kPlaceB ? 1 / 8.0 : 1.0;      // see dsp/host.lib
     for (int k = 0; k < hops; ++k) {
       const double from = unit * controls.x[j][k], step = (unit * controls.x[j][k + 1] - from) / kHop;
@@ -63,7 +66,7 @@ void FaustBrass::process(double* ahead, double* behind, const Controls& controls
     }
   }
   double* out[] = {ahead, behind ? behind : lost_.data()};
-  program_->compute(hops * kHop, in, out);
+  program_->compute(size, in, out);
 }
 
 }  // namespace vibebrass

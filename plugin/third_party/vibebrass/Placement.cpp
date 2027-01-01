@@ -13,15 +13,16 @@ constexpr double kSpread = 0.8;                        // of the way to each sid
 constexpr double kNearest = 1.5, kDepth = 1.15, kWidest = 140.0;       // m to the first row; between rows, share of the spacing; degrees of an arc
 
 /// Where the bell of an instrument is and points, for a player who faces the hall. Degrees, positive to the right of the hall, and up; m.
+/// The gains, dB, make the instruments equally loud at the same dynamics, in a room and without one: see `BELLS` in stage.py.
 struct Bell {
-  double yaw, tilt, height;
+  double yaw, tilt, height, balance, dry;
 };
 Bell bellOf(Kind kind) {
   switch (kind) {
-    case Kind::Slide: return {0.0, -5.0, 1.4};
-    case Kind::Horn: return {-150.0, -10.0, 0.9};
-    case Kind::Tuba: return {0.0, 75.0, 1.4};
-    default: return {0.0, -10.0, 1.45};
+    case Kind::Slide: return {0.0, -5.0, 1.4, -1.8, -1.6};
+    case Kind::Horn: return {-150.0, -10.0, 0.9, 3.0, 1.0};
+    case Kind::Tuba: return {0.0, 75.0, 1.4, 0.7, -0.8};
+    default: return {0.0, -10.0, 1.45, 0.0, 0.0};
   }
 }
 Point inside(Point p, const Point& size) {
@@ -92,6 +93,11 @@ std::vector<Source> bells(const Scene& scene, const std::vector<Kind>& players) 
   return out;
 }
 
+double balance(Kind kind, bool inRoom) {
+  const Bell bell = bellOf(kind);
+  return std::pow(10.0, (inRoom ? bell.balance : bell.dry) / 20);
+}
+
 Placement::Placement(std::vector<Kind> players, int longest)
     : players_(std::move(players)), sources_(2 * static_cast<int>(players_.size())), fade_(static_cast<int>(kChange * kEngineRate)),
       fed_(sources_, longest), tail_(2, longest) {
@@ -107,7 +113,9 @@ Placement::~Placement() {
 
 std::unique_ptr<Placement::Place> Placement::make(const Scene& scene) const {
   auto out = std::make_unique<Place>();
-  if (scene.hall == Hall::None) {
+  const bool dry = scene.hall == Hall::None;
+  for (int s = 0; s < sources_; ++s) out->balance[s] = balance(players_[static_cast<std::size_t>(s / 2)], !dry);
+  if (dry) {
     // Only what goes ahead is heard, from left to right in the order of the seats.
     const auto all = seats(scene.layout, scene.spacing, static_cast<int>(players_.size()));
     double widest = 0.0;
@@ -141,7 +149,8 @@ void Placement::play(Place& place, const double* const* sources, double* const* 
   double* fed[kMostSources];
   for (int s = 0; s < sources_; ++s) {
     fed[s] = fed_[s];
-    for (int i = 0; i < n; ++i) fed[s][i] = std::min(1.0, std::max(0.0, in + step * i)) * sources[s][i];
+    const double gain = place.balance[s];
+    for (int i = 0; i < n; ++i) fed[s][i] = gain * std::min(1.0, std::max(0.0, in + step * i)) * sources[s][i];
   }
   if (place.room) {
     place.room->process(fed, out, n, wet);
