@@ -16,6 +16,7 @@ import numpy as np
 
 THEIRS = dict(trumpet="trumpet_bb", tuba="tuba_bb", tenor_trombone="trombone_tenor", bass_trombone="trombone_bass", horn="horn_double")
 MIDDLE = dict(trumpet=65, tuba=41, tenor_trombone=53, bass_trombone=45, horn=57)
+ENDS = dict(trumpet=(52, 84), tuba=(26, 60), tenor_trombone=(36, 74), bass_trombone=(34, 70), horn=(35, 77))
 HOPS = 6000                                    # in a second
 LATE = 3                                       # samples: the filters of the bell compute four samples at once
 
@@ -37,6 +38,12 @@ def scores(name):
     yield "second thoughts", [(10, f"on {m} 90"), (3000, f"on {m + 2} 90"), (3060, f"on {m + 5} 90"), (3090, f"off {m + 5}"), (3100, f"off {m + 2}"), (6000, f"on {m + 7} 90"), (6050, f"off {m + 7}"),
                               (9000, f"off {m}"), (10500, "end")]
     yield "wheel", [(0, "bend 0.7"), (10, f"on {m} 64"), (3000, "bend 2"), (6000, "bend -2"), (9000, f"on {m + 4} 64"), (10500, "bend 0.5"), (12000, f"off {m + 4}"), (12010, f"off {m}"), (13500, "end")]
+    # how much of the breath is missing at the start goes with the note and with the velocity
+    low, high = ENDS[name]
+    yield "attacks", [(0, "control breath 0.3"), (10, f"on {low} 1"), (3000, f"off {low}"), (4200, f"on {high} 127"), (6000, f"off {high}"), (6600, "control breath 0.95"), (7200, f"on {m} 40"),
+                      (9000, f"off {m}"), (10200, "articulation accent"), (10210, f"on {low} 127"), (12500, f"off {low}"), (14000, "end")]
+    # the breath gives way before each slur, also towards the key that is still down
+    yield "trills", [(10, f"on {m} 90"), *((1500 + 1500 * k + 300 * j, f"{'off' if j else 'on'} {m + x} 90") for k, x in enumerate((2, 2, 1, 5, 7, -5, 12)) for j in (0, 1)), (13500, f"off {m}"), (15000, "end")]
     yield "panic", [(10, f"on {m} 80"), (2000, "panic"), (12500, f"on {m + 1} 80"), (14500, f"off {m + 1}"), (15500, "end")]
 
 

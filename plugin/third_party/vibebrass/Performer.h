@@ -122,7 +122,8 @@ private:
     int row = 0;
     long long start = 0;                               // hop
     bool slurred = false, stopping = false;
-    double frequency = 0, buzz = 0, buzzTime = 1, buzzRise = 1, buzzLead = 0, push = 0, weight = 0, ease = 0, easeBack = 1;
+    double frequency = 0, buzz = 0, buzzTime = 1, buzzRise = 1, buzzLead = 0, push = 0, bloom = 0, weight = 0, ease = 0, easeBack = 1;
+    double ahead = 0;                                  // s before a slur at which the breath began to give way
     double lips = 0;                                   // s, for them to change note
     double out = 0, in = 0;                            // s before and after the middle of a slide that moves alone under a slur; 0: it does not
     double late = 0;                                   // samples that the tube has too much at first: the slide is not there yet, or the lips start flat,
@@ -159,6 +160,11 @@ private:
     double lean, flat, touch, pace, ease;              // samples; samples; share of the breath; factors
   };
   Bent bent(int row, const Note& note, bool same) const;
+  /// Share of the breath that gives way under a slur, and s for it to come back.
+  struct Ease {
+    double share, back;
+  };
+  Ease easeOf(const Change& x) const;
   long long lead(const Note& note, int row);
   void draw();
   double leaning(int row, double share) const;
@@ -196,6 +202,9 @@ private:
   bool leans_ = false;                                 // the slide leaves for another harmonic, or the lips for another note, since leanStart_, by lean_ samples
   long long leanStart_ = 0;
   double lean_ = 0.0;
+  bool yields_ = false;                                // the breath gives way before a slur, since yieldStart_
+  long long yieldStart_ = 0;
+  Ease yield_ = {0.0, 1.0};
   bool drawn_ = false, touches_ = false;               // chance_ is that of the slur that comes; a valve that moves stops touch_ of the breath, around touchAt_
   double chance_[4] = {}, touch_ = 0.0;
   long long touchAt_ = 0;

@@ -1,5 +1,17 @@
 # Changes
 
+## 0.7.0
+
+What VibeBrass 0.1.4 and the commit after it changed, in the plugin, on the page and in the programs that play alone:
+
+- **Tongued notes bloom like those of players.** They still start soon, but 40 % of the breath is missing at first, and comes in the 50 ms or so that follow; 20 % under an
+  accent, less for a note that is slow to rise by itself, for a tuba and for a stopped horn. The tongue takes 15 ms instead of 5. Staccatos do not change.
+- **A slur lets go of a note before it leaves it.** The breath gives way during the 18 ms between the key and the new note, where it held until the change and then fell in 5 ms.
+  A valve that moves lets less sound through 15 to 20 ms sooner. In the plugin and on the page, a trombone that comes back to a key still down, on another
+  harmonic, now takes these 18 ms too.
+- In the programs that play alone, a note ends one gesture (0.2 ms) sooner, as in VibeBrass. The end of a short note was up to 2 % of the peak away from it.
+- `make parity` also compares the lowest and the highest notes, from pp to ff, trills, and short notes.
+
 ## 0.6.0
 
 What VibeBrass 0.1.1 to 0.1.3 changed in the sound, in the plugin, on the page and in the programs that play alone:

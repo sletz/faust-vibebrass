@@ -1,7 +1,7 @@
 # The port
 
-What of VibeBrass became Faust, how the two were compared, and what differs. The original is VibeBrass 0.1.3, at the commit of
-[`reference/UPSTREAM_COMMIT`](../reference/UPSTREAM_COMMIT).
+What of VibeBrass became Faust, how the two were compared, and what differs. The original is VibeBrass 0.1.4 with the slurs that
+followed it, at the commit of [`reference/UPSTREAM_COMMIT`](../reference/UPSTREAM_COMMIT).
 
 ## What became Faust
 
@@ -41,8 +41,8 @@ gestures are those of the original, number for number.
 | Target | What it does | Bound |
 | --- | --- | --- |
 | `parity-kernel` | the kernel alone, by the controls of the hands: notes over the whole range from pp to ff, slurs with and without a buzz, each mute, the plunger between two places | 1e-3 of the peak |
-| `parity-performer` | a musician, message by message, on both kernels: ten articulations, five mutes, slurs, keys pressed before a slur has begun, falls, pitch wheel, vibrato, brightness, noises | 1e-2 of the peak; 1 dB for the noises of the breath and of a slide that the wheel moves |
-| `parity-players` | the programs in Faust alone against the original: articulations, mutes, slurs, keys pressed before a slur has begun, pitch wheel, a key struck again | 1e-2 of the peak |
+| `parity-performer` | a musician, message by message, on both kernels: ten articulations, the lowest and the highest notes from pp to ff, five mutes, slurs, trills, keys pressed before a slur has begun, falls, pitch wheel, vibrato, brightness, noises | 1e-2 of the peak; 1 dB for the noises of the breath and of a slide that the wheel moves |
+| `parity-players` | the programs in Faust alone against the original: articulations, the lowest and the highest notes from pp to ff, mutes, slurs, keys pressed before a slur has begun, pitch wheel, short notes, a key struck again | 1e-2 of the peak |
 | `parity-band` | a quintet, four trombones and an octet, at 96, 48 and 44.1 kHz, dry and in the four halls | -60 dB dry at 96 kHz; else 0.2 dB, and 0.7 dB in an octave |
 | `parity-room` | the halls, impulse by impulse: each with each array of microphones, then 40 scenes at random, then a soloist all in Faust | -50 dB |
 | `parity-stress` | the test of VibeBrass that plays at random: no fault, no memory taken, nothing beyond full scale | |
@@ -54,9 +54,8 @@ original as much: otherwise a quiet octave of the small room differs by up to 3 
 The breath of a brass player is a noise, and the two generators differ: it is left out of the subtractions, and its level compared (it
 is within 1 dB). So are the slow changes that nobody plays.
 
-A note that nobody disturbs is the same in both to 1e-5 of its peak. The largest difference, 1.1e-3, comes with a key that is struck again on the
-bass trombone, before the tube is quiet: the lips start again from a wave of which the last bits differ. The bells are in single precision in the original and in
-double here.
+A note is the same in both to 1e-5 of its peak or so. The largest difference, 3.3e-4, comes with the plunger of the trumpet; with the hands in Faust, 6.1e-5,
+with a stopped horn. The bells are in single precision in the original and in double here.
 
 ## What differs
 
@@ -64,11 +63,14 @@ double here.
   computes its hall at the rate of the session, with other echoes at each rate: an octave of its small room can change by 2 dB from one rate to
   another. The port sounds like the original at 96 kHz.
 - **Behind the bell**, two biquads replace a filter of up to several hundred coefficients. They follow the law of the original, a bell of radius *a* that sends
-  (1 + (*ka*)²)^-0.75 behind it, to 0.08 dB. In the halls, an octave differs by 0.04 dB at 96 kHz. The 0.34 dB of the table of the README come at 48 kHz, where the keys fall on other samples.
+  (1 + (*ka*)²)^-0.75 behind it, to 0.08 dB. In the halls, an octave differs by 0.04 dB at 96 kHz. The 0.68 dB of the table of the README come at 48 kHz, where the keys fall on other samples:
+  they are in the octave of 62 Hz of four trombones, 44 dB under the whole, which the original itself moves by 0.3 dB when everything is played 0.2 ms later.
 - **An echo of the diffuse field cannot come less than 3 samples after the direct sound**: it comes after 3. This is the difference of -52 dB, in a few scenes with a
   microphone next to a bell.
 - **Chance falls elsewhere.** No two slurs, and no two attacks, are alike. The original draws them from the same dice as the noise of the slide, which is in Faust here: the
   differences are as large, but not the same ones.
+- **The middle of a valve that moves under a slur falls on the same gesture everywhere.** On a trumpet the original cuts 1.5 × 9 ms - 18 ms, 27 gestures, to 26 or to 27: it depends on
+  whether the compiler multiplies and adds in one step. It is 26 here, as in the original on an Apple processor; otherwise the page would not play as the plugin does (-34 dB).
 - **The band has its instruments in the program.** VibeBrass reads instrument files; here the bells are compiled, and a chair chooses among the five.
 - **Settings**: those of VibeBrass, then the instrument of each chair, which can be automated.
 
@@ -80,7 +82,9 @@ Corrected before the first version, and still tested:
 - Lips, filters and reverberation went on for ever with subnormal numbers once a note had died (`faustcheck long`).
 - The slow changes that nobody plays were timed by adding steps, and drew their numbers one sample earlier or later in single precision than in double: the level
   of a whole second moved by 1.2 % (`faustcheck precision`). They count samples now.
+- In the player in Faust, a note let go lasted one gesture too long, since 0.035 × 6000 is a hair above 210. The buzz of a short note then left the lips elsewhere: its end was up to
+  2 % of the peak away. Found in 0.7.0 (*short notes*).
 - A stopped horn has fewer notes than an open one: the first version of one demonstration asked for some that it does not have (`build/render_demo` counts the notes refused).
 
-The deviations that are accepted: two slurs of a third are on their pitch after 95 ms, where `faustcheck pitch` asks for 60. The lips of the tuba, from A2 to C3, come from some
-50 cents below; those of the bass trombone, from E3 to G3, pass 37 cents above. VibeBrass does the same, to 1e-5 (`parity-players`, *slur of a third*).
+The deviations that are accepted: two slurs of a third are on their pitch after 95 ms, where `faustcheck pitch` asks for 60. The lips of the tuba, from A2 to C3, are still
+57 cents below after 90 ms; those of the bass trombone, from E3 to G3, pass 33 cents above after 85 ms. VibeBrass does the same, to 1e-5 (`parity-players`, *slur of a third*).

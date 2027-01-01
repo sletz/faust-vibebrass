@@ -51,11 +51,12 @@ ENGINE_OBJ = $(patsubst %.cpp,build/obj/%.o,$(notdir $(ENGINE)) Embedded.cpp $(I
 UP = $(VIBEBRASS)/cpp
 UPINC = -I$(UP)/engine -I$(UP)/adapters
 UPOBJ = $(patsubst $(UP)/engine/%.cpp,build/up/%.o,$(wildcard $(UP)/engine/*.cpp)) build/up/Band.o
+UPHEADERS = $(wildcard $(UP)/engine/*.h) $(wildcard $(UP)/adapters/*.h)
 
-build/up/%.o: $(UP)/engine/%.cpp
+build/up/%.o: $(UP)/engine/%.cpp $(UPHEADERS)
 	@mkdir -p build/up
 	$(CXX) $(OPT) $(UPINC) -w -c $< -o $@
-build/up/%.o: $(UP)/adapters/%.cpp
+build/up/%.o: $(UP)/adapters/%.cpp $(UPHEADERS)
 	@mkdir -p build/up
 	$(CXX) $(OPT) $(UPINC) -w -c $< -o $@
 
@@ -77,7 +78,7 @@ build/ready/Placement.cpp: $(UP)/engine/Placement.cpp
 	@mkdir -p build/ready
 	sed 's/^  out->life = .*/&\n  ready(*out->room, sources_);/' $< > $@
 	grep -q 'ready(' $@
-build/ready/Placement.o: build/ready/Placement.cpp tests/ready.h
+build/ready/Placement.o: build/ready/Placement.cpp tests/ready.h $(UPHEADERS)
 	$(CXX) $(OPT) $(UPINC) -Itests -include ready.h -w -c $< -o $@
 build/original_play_band: build/play_band.cpp $(filter-out build/up/Placement.o,$(UPOBJ)) build/ready/Placement.o
 	$(CXX) $(OPT) $(UPINC) -I$(UP)/tools -w $^ -o $@

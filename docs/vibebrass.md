@@ -549,16 +549,20 @@ brass_test = vb.brass(trumpet, 0, 0, 4000, 470, 0.00006, 2, 12, 300, 300, 0, 0.0
 A player who has one key at a time: what it needs to play the instrument from a key, a gate and a breath. The result is the pressure
 at 1 m, in Pa, with the noises of the breath, of the valves and of the slide. faust-rs only.
 
+A tongued note blooms: it starts soon, but part of its breath comes only in the 50 ms or so that follow.
+
 A key pressed while another one is held is slurred: the lips go to the new note without the tongue, the valves cross and the slide glides, in the time
-that the interval asks for. The note before is bent towards the new one for 18 ms, which is then heard; a valve that moves, or a light tongue on a slide,
-lets less sound through. No two slurs are alike. The way to play a key (which harmonic, which valves, how open the lips are) is read in `I.ways`. An articulation is one of:
+that the interval asks for. For 18 ms the note before is bent towards the new one while the breath gives way, then the new one is heard; a valve that moves, or a
+light tongue on a slide, lets less sound through. No two slurs are alike.
+
+The way to play a key (which harmonic, which valves, how open the lips are) is read in `I.ways`. An articulation is one of:
 
 | | | |
 | --- | --- | --- |
 | 0 | normal | |
 | 1 | tenuto | a softer tongue |
-| 2 | accent | louder, with a push of the breath; keys are not slurred |
-| 3 | staccato | 130 ms; keys are not slurred |
+| 2 | accent | louder, and there sooner; keys are not slurred |
+| 3 | staccato | 130 ms, there at once; keys are not slurred |
 | 4 | staccatissimo | 70 ms; keys are not slurred |
 | 5 | flutter tongue | the breath trembles 25 times a second or so |
 

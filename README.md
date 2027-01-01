@@ -5,7 +5,7 @@ web page. No sample is played: the lips, the air of the tube, the bell with its 
 computed, sample by sample.
 
 This is the Faust port of [VibeBrass](https://github.com/pemaceelectro-cmd/vibebrass) by Pemace Electro (C++ and Python,
-GPL-3.0), version 0.1.3, at the commit of [`reference/UPSTREAM_COMMIT`](reference/UPSTREAM_COMMIT). The instruments, their
+GPL-3.0), version 0.1.4 and the slurs that followed it, at the commit of [`reference/UPSTREAM_COMMIT`](reference/UPSTREAM_COMMIT). The instruments, their
 noises and the halls are Faust; in the plugin and on the page, the hands that slur, tongue and choose the valves are those of
 the original, in C++.
 
@@ -46,7 +46,8 @@ the original, in C++.
 A player blows between two lips, which open and close as many times a second as the note. The wave they make goes through
 the mouthpipe and the tube, where the crests of a loud note catch up with its troughs: that is what makes it brassy. The bell sends a
 part of the wave back, on which the lips lock, and lets the rest out. A valve goes from one tube to another, a slide makes the
-same one longer. Under a slur, the lips bend the end of a note towards the next one, and a valve or a light tongue lets less sound through for a moment.
+same one longer. Under a slur, the breath gives way while the lips bend the end of a note towards the next one, and a valve or a light tongue lets less sound
+through for a moment. After the tongue, a note starts soon but takes some 50 ms to get all its breath.
 
 ## The library
 
@@ -105,12 +106,12 @@ mouse, a touch screen, the computer keyboard, or a MIDI keyboard once *MIDI* is 
 | | The difference with the original |
 | --- | --- |
 | Lips to bell, every instrument, mute and dynamic | 1.0e-4 of the peak at worst (-80 dB) |
-| A musician: ten articulations, mutes, slurs, falls, pitch wheel, vibrato, plunger | 3.1e-4 of the peak at worst (-70 dB) |
+| A musician: ten articulations, mutes, slurs, falls, pitch wheel, vibrato, plunger | 3.3e-4 of the peak at worst (-70 dB) |
 | A quintet, four trombones, an octet, without a hall | -107 dB or less |
-| The same in the halls | 0.05 dB of level, 0.34 dB in any octave |
+| The same in the halls | 0.06 dB of level; 0.04 dB in any octave at 96 kHz, 0.68 dB at 48 kHz |
 | The halls alone, 97 scenes, impulse by impulse | -52 dB in the first 50 ms, -77 dB after |
-| The player whose hands are in Faust against the original | 1.1e-3 of the peak at worst (-59 dB), when a key is struck again |
-| Page against plugin | -152 dB or less |
+| The player whose hands are in Faust against the original | 6.1e-5 of the peak at worst (-84 dB) |
+| Page against plugin | -157 dB or less |
 
 The noises are drawn by other generators, so only their level is compared. [docs/port.md](docs/port.md) says how all this was
 measured, and what differs on purpose.
